@@ -23,7 +23,7 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
 /* Sticky Glass Navigation + Live Scroll Progress */
 #signgpt-site .site-nav{
   position:sticky;top:0;z-index:60;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  display:flex;align-items:center;justify-content:center;gap:16px;
   padding:12px max(24px,calc((100vw - 1180px)/2));
   background:rgba(255,255,255,.86);
   border-bottom:1px solid rgba(210,226,223,.85);
@@ -581,7 +581,8 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
   #signgpt-site .pipe-step:not(:last-child)::after{content:"↓";top:auto;bottom:-10px;right:calc(50% - 10px)}
 }
 @media(max-width:720px){
-  #signgpt-site .nav-links{display:none}
+  #signgpt-site .nav-links{gap:2px;overflow-x:auto;max-width:100%}
+  #signgpt-site .nav-links a{padding:5px 9px;font-size:12px;white-space:nowrap}
   #signgpt-site .hero{padding:58px 18px 54px}
   #signgpt-site .shell{padding:0 12px 64px}
   #signgpt-site .paper-overview{padding-top:52px}
@@ -613,7 +614,6 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
 <body>
 <main id="signgpt-site">
   <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-    <a class="wordmark" href="#top"><span class="wordmark-dot" aria-hidden="true"></span><span>Sign<i>GPT</i></span></a>
     <div class="nav-links">
       <a href="#overview">Overview</a>
       <a href="#method">Method</a>
@@ -633,13 +633,6 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
     <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
 
     <div class="hero-inner">
-      <div class="hero-badge-row">
-        <a class="venue-badge" href="https://arxiv.org/abs/2609.21709" target="_blank" rel="noopener noreferrer">
-          <span class="badge-pulse" aria-hidden="true"></span>
-          arXiv:2609.21709 &middot; 2026
-        </a>
-      </div>
-
       <h1>SignGPT: Toward LLM-Mediated Sign Language <span class="task-word task-slc-word">Interaction</span> through Gloss-Free <span class="task-word task-slt-word">Translation</span> and <span class="task-word task-slg-word">Generation</span></h1>
 
       <div class="authors-block">
@@ -670,24 +663,14 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
         </p>
       </div>
 
-      <p class="lead">A unified pose-based framework for bidirectional sign language understanding, generation, and exploratory sign-to-sign interaction.</p>
-
       <div class="resource-links">
         <a class="resource-btn is-primary" href="https://arxiv.org/abs/2609.21709" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           arXiv Paper
         </a>
-        <a class="resource-btn is-ghost" href="https://arxiv.org/pdf/2609.21709" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          PDF
-        </a>
         <a class="resource-btn" href="https://github.com/JunDong-dev/SignGPT" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
           Code on GitHub
-        </a>
-        <a class="resource-btn is-ghost" href="#citation">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/><path d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/></svg>
-          BibTeX
         </a>
       </div>
 
