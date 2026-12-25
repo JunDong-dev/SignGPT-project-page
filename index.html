@@ -1,183 +1,498 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="description" content="SignGPT project page with method, experimental results, user study, and interactive qualitative demonstrations.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SignGPT: Toward LLM-Mediated Sign Language Interaction through Gloss-Free Translation and Generation — official project page with method, benchmarks, user study, and interactive demos.">
 <title>SignGPT: Toward LLM-Mediated Sign Language Interaction through Gloss-Free Translation and Generation</title>
 <style>
 html{scroll-behavior:smooth}
-body{margin:0;background:#f7faf9;color:#102326}
+body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 /* Project page styles are scoped to #signgpt-site. */
 #signgpt-site{
-  --ink:#102326;--muted:#5f7073;--line:#dbe5e4;--paper:#fff;--wash:#f2f7f6;
-  --brand:#087f72;--brand-dark:#075e57;--brand-soft:#dff4ef;--base:#6b7280;
-  --good:#17824b;--good-bg:#e8f7ee;--bad:#c33d45;--bad-bg:#fff0f1;--accent:#f5b942;
-  max-width:none;margin:0;padding:0;color:var(--ink);background:#f7faf9;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ink:#102326;--muted:#586b6e;--line:#d8e5e3;--paper:#ffffff;--wash:#f0f7f5;
+  --brand:#087f72;--brand-mid:#0f9d8d;--brand-dark:#065c55;--brand-soft:#dcf4ee;
+  --blue:#2563eb;--blue-soft:#ebf3ff;--green:#2f8548;--green-soft:#ecf8ee;--amber:#c2820a;--amber-soft:#fff7e0;
+  --good:#17824b;--good-bg:#e8f7ee;--bad:#c33d45;--bad-bg:#fff0f1;
+  max-width:none;margin:0;padding:0;color:var(--ink);background:#f5faf9;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 #signgpt-site *{box-sizing:border-box}
 #signgpt-site button,#signgpt-site select{font:inherit}
-#signgpt-site .site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:13px max(24px,calc((100vw - 1180px)/2));background:rgba(255,255,255,.92);border-bottom:1px solid rgba(219,229,228,.85);backdrop-filter:blur(14px)}
-#signgpt-site .wordmark{font-size:17px;font-weight:800;letter-spacing:-.35px;color:var(--ink);text-decoration:none}
+
+/* Sticky Glass Navigation + Live Scroll Progress */
+#signgpt-site .site-nav{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px max(24px,calc((100vw - 1180px)/2));
+  background:rgba(255,255,255,.86);
+  border-bottom:1px solid rgba(210,226,223,.85);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:box-shadow .28s ease,background-color .28s ease;
+}
+#signgpt-site .site-nav.is-scrolled{
+  background:rgba(255,255,255,.94);
+  box-shadow:0 10px 30px rgba(12,48,46,.07);
+}
+#signgpt-site .scroll-progress{
+  position:absolute;left:0;right:0;bottom:-1px;height:2.5px;
+  background:linear-gradient(90deg,#087f72 0%,#14b8a6 42%,#2563eb 78%,#d97706 100%);
+  transform-origin:left center;transform:scaleX(0);
+  pointer-events:none;will-change:transform;
+}
+#signgpt-site .wordmark{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:18px;font-weight:850;letter-spacing:-.4px;color:var(--ink);text-decoration:none;
+  transition:transform .2s ease;
+}
+#signgpt-site .wordmark:hover{transform:translateY(-1px)}
 #signgpt-site .wordmark i{font-style:normal;color:var(--brand)}
-#signgpt-site .nav-links{display:flex;gap:22px}
-#signgpt-site .nav-links a{font-size:13px;font-weight:700;color:#496063;text-decoration:none}
-#signgpt-site .nav-links a:hover{color:var(--brand)}
-#signgpt-site .hero{position:relative;overflow:hidden;padding:92px 24px 82px;background:radial-gradient(circle at 78% 20%,rgba(29,172,151,.18),transparent 31%),linear-gradient(135deg,#edf9f6 0%,#f9fcfb 48%,#f2f6ff 100%);border-bottom:1px solid var(--line)}
-#signgpt-site .hero::after{content:"";position:absolute;width:420px;height:420px;right:-135px;bottom:-260px;border:72px solid rgba(8,127,114,.08);border-radius:50%}
-#signgpt-site .hero-inner{position:relative;z-index:1;max-width:1000px;margin:auto;text-align:center}
-#signgpt-site h1{margin:0 auto 20px;max-width:1040px;font-size:clamp(38px,5.2vw,62px);line-height:1.06;letter-spacing:-.05em;color:#102326}
-#signgpt-site h1 .gradient{background:linear-gradient(90deg,#087f72,#1768a6);-webkit-background-clip:text;background-clip:text;color:transparent}
-#signgpt-site h1 .task-word{position:relative;isolation:isolate;display:inline-block;letter-spacing:-.035em;animation:title-word-reveal .7s ease both;transition:transform .22s ease,text-shadow .22s ease}
-#signgpt-site h1 .task-word::after{content:"";position:absolute;z-index:-1;left:-.04em;right:-.04em;bottom:.03em;height:.18em;border-radius:99px;background:currentColor;opacity:.16;transform:scaleX(.45);transform-origin:left;transition:transform .28s ease,opacity .28s ease}
+#signgpt-site .wordmark-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#087f72,#2563eb);
+  box-shadow:0 0 0 4px rgba(8,127,114,.14);
+}
+#signgpt-site .nav-links{display:flex;align-items:center;gap:4px}
+#signgpt-site .nav-links a{
+  padding:6px 12px;border-radius:99px;
+  font-size:13px;font-weight:700;color:#4a6063;text-decoration:none;
+  transition:color .18s ease,background-color .2s ease,transform .18s ease;
+}
+#signgpt-site .nav-links a:hover{color:var(--brand-dark);background:rgba(8,127,114,.08)}
+#signgpt-site .nav-links a.active{
+  color:var(--brand-dark);background:var(--brand-soft);
+  box-shadow:inset 0 0 0 1px rgba(8,127,114,.18);
+}
+
+/* Luminous Animated Hero */
+#signgpt-site .hero{
+  position:relative;overflow:hidden;
+  padding:74px 24px 70px;
+  background:
+    radial-gradient(ellipse 68% 58% at 15% 18%,rgba(15,157,141,.13),transparent 64%),
+    radial-gradient(ellipse 60% 52% at 86% 16%,rgba(37,99,235,.11),transparent 62%),
+    radial-gradient(ellipse 52% 48% at 54% 96%,rgba(245,185,66,.12),transparent 66%),
+    linear-gradient(155deg,#eaf8f4 0%,#f9fcfb 48%,#eff5ff 100%);
+  border-bottom:1px solid var(--line);
+}
+#signgpt-site .hero-grid-pattern{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(8,127,114,.13) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse 84% 80% at 50% 42%,#000 32%,transparent 100%);
+  mask-image:radial-gradient(ellipse 84% 80% at 50% 42%,#000 32%,transparent 100%);
+}
+#signgpt-site .hero-orb{
+  position:absolute;border-radius:50%;filter:blur(44px);pointer-events:none;z-index:0;
+  will-change:transform;
+}
+#signgpt-site .hero-orb-1{
+  width:380px;height:380px;left:-90px;top:-80px;
+  background:radial-gradient(circle,rgba(15,157,141,.24),transparent 70%);
+  animation:orbDriftA 14s ease-in-out infinite alternate;
+}
+#signgpt-site .hero-orb-2{
+  width:360px;height:360px;right:-80px;top:-40px;
+  background:radial-gradient(circle,rgba(55,103,176,.22),transparent 70%);
+  animation:orbDriftB 16s ease-in-out infinite alternate;
+}
+#signgpt-site .hero-orb-3{
+  width:300px;height:300px;left:50%;bottom:-130px;margin-left:-150px;
+  background:radial-gradient(circle,rgba(234,179,8,.18),transparent 70%);
+  animation:orbDriftC 18s ease-in-out infinite alternate;
+}
+#signgpt-site .hero-canvas{
+  position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
+}
+#signgpt-site .hero-inner{position:relative;z-index:2;max-width:1040px;margin:auto;text-align:center}
+
+#signgpt-site .hero-badge-row{
+  display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:20px;
+  animation:heroFadeUp .65s cubic-bezier(.22,1,.36,1) both;
+}
+#signgpt-site .venue-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:99px;
+  background:rgba(255,255,255,.88);border:1px solid rgba(8,127,114,.24);
+  color:var(--brand-dark);font-size:12px;font-weight:800;letter-spacing:.03em;
+  text-decoration:none;
+  box-shadow:0 6px 20px rgba(8,127,114,.09);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#signgpt-site .venue-badge:hover{
+  transform:translateY(-2px);border-color:var(--brand);
+  box-shadow:0 10px 24px rgba(8,127,114,.16);
+}
+#signgpt-site .badge-pulse{
+  width:7px;height:7px;border-radius:50%;background:#10b981;
+  box-shadow:0 0 0 0 rgba(16,185,129,.55);
+  animation:badgePulse 2.2s ease-out infinite;
+}
+
+#signgpt-site h1{
+  margin:0 auto 18px;max-width:1020px;
+  font-size:clamp(34px,4.8vw,58px);line-height:1.08;letter-spacing:-.045em;color:#0e2225;
+  animation:heroFadeUp .72s cubic-bezier(.22,1,.36,1) .05s both;
+}
+#signgpt-site h1 .task-word{
+  position:relative;isolation:isolate;display:inline-block;letter-spacing:-.035em;
+  animation:title-word-reveal .75s ease both;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),text-shadow .24s ease;
+}
+#signgpt-site h1 .task-word::after{
+  content:"";position:absolute;z-index:-1;left:-.04em;right:-.04em;bottom:.04em;height:.19em;
+  border-radius:99px;background:currentColor;opacity:.17;
+  transform:scaleX(.55);transform-origin:left;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .28s ease;
+}
 #signgpt-site h1 .task-word:hover{transform:translateY(-3px)}
-#signgpt-site h1 .task-word:hover::after{opacity:.25;transform:scaleX(1)}
-#signgpt-site h1 .task-slt-word{color:#4f8e3e;animation-delay:.08s}
-#signgpt-site h1 .task-slg-word{color:#3767b0;animation-delay:.16s}
-#signgpt-site h1 .task-slc-word{color:#cb8d00;animation-delay:.24s}
-#signgpt-site h1 .task-slt-word:hover{text-shadow:0 10px 24px rgba(79,142,62,.24)}
-#signgpt-site h1 .task-slg-word:hover{text-shadow:0 10px 24px rgba(55,103,176,.24)}
-#signgpt-site h1 .task-slc-word:hover{text-shadow:0 10px 24px rgba(203,141,0,.24)}
-#signgpt-site .lead{max-width:780px;margin:0 auto;color:#52686b;font-size:18px;line-height:1.75}
+#signgpt-site h1 .task-word:hover::after{opacity:.28;transform:scaleX(1)}
+#signgpt-site h1 .task-slt-word{color:#3c8035;animation-delay:.12s}
+#signgpt-site h1 .task-slg-word{color:#2c5fa8;animation-delay:.20s}
+#signgpt-site h1 .task-slc-word{color:#c2820a;animation-delay:.28s}
+#signgpt-site h1 .task-slt-word:hover{text-shadow:0 10px 26px rgba(60,128,53,.26)}
+#signgpt-site h1 .task-slg-word:hover{text-shadow:0 10px 26px rgba(44,95,168,.26)}
+#signgpt-site h1 .task-slc-word:hover{text-shadow:0 10px 26px rgba(194,130,10,.26)}
+
+/* Authors & Affiliations */
+#signgpt-site .authors-block{
+  max-width:900px;margin:22px auto 0;
+  animation:heroFadeUp .76s cubic-bezier(.22,1,.36,1) .14s both;
+}
+#signgpt-site .author-list{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;
+  font-size:15.5px;font-weight:650;line-height:1.55;color:#1b3538;
+}
+#signgpt-site .author-item{white-space:nowrap}
+#signgpt-site .author-item a{
+  color:#0c5c55;text-decoration:none;
+  border-bottom:1.5px solid rgba(8,127,114,.25);padding-bottom:1px;
+  transition:color .18s ease,border-color .18s ease;
+}
+#signgpt-site .author-item a:hover{color:var(--blue);border-bottom-color:var(--blue)}
+#signgpt-site .author-item sup{
+  margin-left:2px;font-size:.7em;font-weight:800;color:#4f7774;
+}
+#signgpt-site .affiliations-list{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;
+  margin-top:12px;font-size:13.5px;font-weight:600;color:#4f6669;
+}
+#signgpt-site .affil-item{
+  display:inline-flex;align-items:baseline;gap:4px;
+}
+#signgpt-site .affil-item sup{font-weight:850;color:var(--brand)}
+#signgpt-site .author-notes{
+  margin:9px 0 0;font-size:12.5px;color:#687e81;
+}
+#signgpt-site .author-notes a{color:#4d6b6e;text-decoration:none;border-bottom:1px dotted rgba(8,127,114,.35)}
+#signgpt-site .author-notes a:hover{color:var(--brand-dark)}
+
+#signgpt-site .lead{
+  max-width:780px;margin:20px auto 0;color:#4b6366;font-size:17px;line-height:1.72;
+  animation:heroFadeUp .78s cubic-bezier(.22,1,.36,1) .20s both;
+}
 #signgpt-site .model-note{display:block;margin-top:7px;color:#6d7d80;font-size:12px}
-#signgpt-site .task-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
-#signgpt-site .task-pills a{padding:10px 15px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#314b4e;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 3px 12px rgba(26,57,55,.05)}
-#signgpt-site .task-pills .task-slg{color:#294f8b;border-color:#a9bee0;background:#edf3ff;box-shadow:0 5px 16px rgba(55,103,176,.11)}
-#signgpt-site .task-pills .task-slt{color:#3d7132;border-color:#afd0a6;background:#f0f8ed;box-shadow:0 5px 16px rgba(79,142,62,.11)}
-#signgpt-site .task-pills .task-slc{color:#8b6200;border-color:#e5c66f;background:#fff8e3;box-shadow:0 5px 16px rgba(203,141,0,.11)}
-#signgpt-site .code-coming{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:#14282a;color:#fff;border:1px solid #14282a;font-size:13px;font-weight:800;box-shadow:0 5px 16px rgba(16,35,38,.15)}
-#signgpt-site .code-coming::before{content:"<>";display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.14);font-size:9px;font-weight:900}
-#signgpt-site :is(.task-pills a,.code-coming,.control,.sample-tab){--mouse-x:50%;--mouse-y:50%;position:relative;isolation:isolate;overflow:hidden;transform:translateZ(0);transition:transform .2s cubic-bezier(.2,.75,.25,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease}
-#signgpt-site :is(.task-pills a,.code-coming,.control,.sample-tab)::after{content:"";position:absolute;z-index:2;inset:-1px;pointer-events:none;border-radius:inherit;background:radial-gradient(circle 74px at var(--mouse-x) var(--mouse-y),rgba(255,255,255,.58),rgba(255,255,255,0) 72%);opacity:0;transition:opacity .2s ease}
-#signgpt-site :is(.task-pills a,.code-coming,.control,.sample-tab):hover{transform:translateY(-3px) scale(1.015);filter:saturate(1.08);box-shadow:0 11px 24px rgba(22,58,56,.16)}
-#signgpt-site :is(.task-pills a,.code-coming,.control,.sample-tab):hover::after{opacity:1}
-#signgpt-site :is(.task-pills a,.code-coming,.control,.sample-tab):active{transform:translateY(-1px) scale(.985);transition-duration:.08s}
-#signgpt-site :is(.task-pills a,.control,.sample-tab):focus-visible{outline:3px solid rgba(8,127,114,.25);outline-offset:3px}
-#signgpt-site .media-card,#signgpt-site .motion-view,#signgpt-site .lane{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-#signgpt-site .media-card:hover,#signgpt-site .motion-view:hover,#signgpt-site .lane:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(26,57,55,.11)}
-#signgpt-site .shell{max-width:1180px;margin:auto;padding:0 24px 90px}
-#signgpt-site .paper-overview{padding-top:74px;scroll-margin-top:58px}
+
+/* Primary Resource Action Row (arXiv, PDF, Code, BibTeX) */
+#signgpt-site .resource-links{
+  display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin-top:26px;
+  animation:heroFadeUp .8s cubic-bezier(.22,1,.36,1) .26s both;
+}
+#signgpt-site .resource-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 20px;border-radius:99px;
+  background:#112629;color:#ffffff;border:1px solid #112629;
+  font-size:13.5px;font-weight:800;text-decoration:none;letter-spacing:.01em;
+  box-shadow:0 8px 22px rgba(16,35,38,.16);
+}
+#signgpt-site .resource-btn.is-primary{
+  background:linear-gradient(135deg,#087f72 0%,#0b6d88 100%);
+  border-color:#087f72;
+  box-shadow:0 10px 26px rgba(8,127,114,.28);
+}
+#signgpt-site .resource-btn.is-ghost{
+  background:rgba(255,255,255,.92);color:#183336;border-color:#c6dad7;
+  box-shadow:0 6px 18px rgba(16,45,44,.07);
+}
+#signgpt-site .resource-btn svg{width:16px;height:16px;flex-shrink:0}
+
+/* Task Jump Pills */
+#signgpt-site .task-pills{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;
+  animation:heroFadeUp .82s cubic-bezier(.22,1,.36,1) .32s both;
+}
+#signgpt-site .task-pills a{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 15px;border-radius:99px;background:#fff;border:1px solid var(--line);
+  color:#314b4e;font-size:12.5px;font-weight:800;text-decoration:none;
+  box-shadow:0 3px 12px rgba(26,57,55,.05);
+}
+#signgpt-site .task-pills a::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85}
+#signgpt-site .task-pills .task-slg{color:#294f8b;border-color:#aec3e5;background:#eef4ff;box-shadow:0 5px 16px rgba(55,103,176,.10)}
+#signgpt-site .task-pills .task-slt{color:#356b2b;border-color:#b2d4a9;background:#f0f9ed;box-shadow:0 5px 16px rgba(79,142,62,.10)}
+#signgpt-site .task-pills .task-slc{color:#8b6200;border-color:#e8ca74;background:#fff8e3;box-shadow:0 5px 16px rgba(203,141,0,.10)}
+
+/* Magnetic Spotlight Micro-Interactions */
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn){
+  --mouse-x:50%;--mouse-y:50%;
+  position:relative;isolation:isolate;overflow:hidden;transform:translateZ(0);
+  transition:transform .22s cubic-bezier(.2,.8,.25,1),box-shadow .22s ease,border-color .22s ease,filter .22s ease,background-color .2s ease;
+}
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn)::after{
+  content:"";position:absolute;z-index:2;inset:-1px;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle 80px at var(--mouse-x) var(--mouse-y),rgba(255,255,255,.48),rgba(255,255,255,0) 72%);
+  opacity:0;transition:opacity .22s ease;
+}
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn):hover{
+  transform:translateY(-3px) scale(1.018);filter:saturate(1.07);
+  box-shadow:0 12px 26px rgba(18,54,52,.17);
+}
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn):hover::after{opacity:1}
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn):active{transform:translateY(-1px) scale(.985);transition-duration:.08s}
+#signgpt-site :is(.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn):focus-visible{outline:3px solid rgba(8,127,114,.28);outline-offset:3px}
+
+/* Scroll Reveal System */
+#signgpt-site .reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--reveal-delay,0ms);
+}
+#signgpt-site .reveal.is-visible{opacity:1;transform:none}
+
+/* Card Hover Depth */
+#signgpt-site .contribution-card,
+#signgpt-site .stage-card,
+#signgpt-site .stat,
+#signgpt-site .survey-card,
+#signgpt-site .media-card,
+#signgpt-site .motion-view,
+#signgpt-site .lane{
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease;
+}
+#signgpt-site .contribution-card:hover,
+#signgpt-site .stage-card:hover,
+#signgpt-site .stat:hover,
+#signgpt-site .survey-card:hover,
+#signgpt-site .media-card:hover,
+#signgpt-site .motion-view:hover,
+#signgpt-site .lane:hover{
+  transform:translateY(-4px);
+  border-color:#9dd0c7;
+  box-shadow:0 16px 34px rgba(14,66,62,.11);
+}
+
+/* Main Content Layout */
+#signgpt-site .shell{max-width:1180px;margin:auto;padding:0 24px 92px}
+#signgpt-site .paper-overview{padding-top:70px;scroll-margin-top:68px}
 #signgpt-site .overview-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:22px}
-#signgpt-site .overview-kicker{display:block;margin-bottom:7px;color:var(--brand);font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+#signgpt-site .overview-kicker{display:block;margin-bottom:7px;color:var(--brand);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
 #signgpt-site .overview-head h2{max-width:820px;margin:0;color:#102326;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.035em}
-#signgpt-site .abstract-card{padding:26px 28px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 13px 38px rgba(26,57,55,.06)}
+
+#signgpt-site .abstract-card{
+  padding:28px 30px;border:1px solid var(--line);border-radius:22px;background:#fff;
+  box-shadow:0 16px 42px rgba(20,56,54,.065);
+}
 #signgpt-site .abstract-card h3{margin:0 0 13px;color:#173234;font-size:17px;letter-spacing:-.01em}
-#signgpt-site .abstract-card p{margin:0 0 13px;color:#52676a;font-size:15px;line-height:1.78}
+#signgpt-site .abstract-card p{margin:0 0 13px;color:#4f6467;font-size:15.2px;line-height:1.8}
 #signgpt-site .abstract-card p:last-child{margin-bottom:0}
-#signgpt-site .overview-figure{margin:28px 0 0;padding:12px 12px 16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 15px 44px rgba(26,57,55,.07)}
-#signgpt-site .overview-figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
-#signgpt-site .overview-figure figcaption{max-width:940px;margin:14px auto 0;padding:0 10px;color:#5d6f72;font-size:13px;line-height:1.65;text-align:center}
-#signgpt-site .overview-figure figcaption strong{color:#274446}
-#signgpt-site .teaser-figure{margin:24px 0 0;padding-top:22px;border-top:1px solid var(--line)}
-#signgpt-site .teaser-figure img{display:block;width:100%;height:auto;border-radius:13px;background:#fff}
-#signgpt-site .teaser-figure figcaption{max-width:940px;margin:13px auto 0;color:#5d6f72;font-size:13px;line-height:1.65;text-align:center}
+
+/* Interactive Zoomable Figures */
+#signgpt-site .teaser-figure{margin:26px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+#signgpt-site .zoomable-img-wrap{
+  position:relative;border-radius:14px;overflow:hidden;cursor:zoom-in;background:#fff;
+}
+#signgpt-site .zoomable-img-wrap img{
+  display:block;width:100%;height:auto;border-radius:14px;background:#fff;
+  transition:transform .42s cubic-bezier(.22,1,.36,1);
+}
+#signgpt-site .zoomable-img-wrap:hover img{transform:scale(1.012)}
+#signgpt-site .zoom-hint{
+  position:absolute;right:12px;bottom:12px;
+  padding:5px 11px;border-radius:99px;
+  background:rgba(16,35,38,.76);color:#fff;font-size:11px;font-weight:750;
+  backdrop-filter:blur(6px);opacity:0;transform:translateY(4px);
+  transition:opacity .22s ease,transform .22s ease;pointer-events:none;
+}
+#signgpt-site .zoomable-img-wrap:hover .zoom-hint{opacity:1;transform:none}
+#signgpt-site .teaser-figure figcaption{max-width:940px;margin:14px auto 0;color:#5d6f72;font-size:13px;line-height:1.68;text-align:center}
 #signgpt-site .teaser-figure figcaption strong{color:#274446}
-#signgpt-site .content-section{padding-top:82px;scroll-margin-top:58px}
+
+#signgpt-site .content-section{padding-top:84px;scroll-margin-top:68px}
 #signgpt-site .content-heading{max-width:900px;margin-bottom:28px}
-#signgpt-site .content-kicker{display:block;margin-bottom:8px;color:var(--brand);font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+#signgpt-site .content-kicker{display:block;margin-bottom:8px;color:var(--brand);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
 #signgpt-site .content-heading h2{margin:0 0 10px;color:#102326;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.035em}
-#signgpt-site .content-heading p{margin:0;color:var(--muted);font-size:15px;line-height:1.75}
-#signgpt-site .contribution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-#signgpt-site .contribution-card{position:relative;padding:24px 22px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 12px 34px rgba(26,57,55,.06);overflow:hidden}
-#signgpt-site .contribution-card::before{content:attr(data-number);position:absolute;right:15px;top:8px;color:rgba(8,127,114,.09);font-size:62px;font-weight:900;line-height:1}
-#signgpt-site .contribution-card h3{position:relative;margin:0 0 10px;color:#173234;font-size:17px}
-#signgpt-site .contribution-card p{position:relative;margin:0;color:#5a6d70;font-size:14px;line-height:1.72}
-#signgpt-site .method-figure{margin:0;padding:12px 12px 16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 15px 44px rgba(26,57,55,.07)}
-#signgpt-site .method-figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
-#signgpt-site .method-figure figcaption{max-width:1040px;margin:14px auto 0;padding:0 10px;color:#5d6f72;font-size:13px;line-height:1.65;text-align:center}
+#signgpt-site .content-heading p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.75}
+
+#signgpt-site .contribution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#signgpt-site .contribution-card{
+  position:relative;padding:26px 24px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(165deg,#ffffff 0%,#f7fbfa 100%);
+  box-shadow:0 12px 34px rgba(20,56,54,.06);overflow:hidden;
+}
+#signgpt-site .contribution-card::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#087f72,#2563eb);
+  opacity:0;transition:opacity .28s ease;
+}
+#signgpt-site .contribution-card:hover::after{opacity:1}
+#signgpt-site .contribution-card::before{
+  content:attr(data-number);position:absolute;right:16px;top:6px;
+  color:rgba(8,127,114,.09);font-size:66px;font-weight:900;line-height:1;
+  transition:transform .32s ease,color .32s ease;
+}
+#signgpt-site .contribution-card:hover::before{transform:scale(1.06);color:rgba(8,127,114,.15)}
+#signgpt-site .contribution-card h3{position:relative;margin:0 0 10px;color:#173234;font-size:17.5px}
+#signgpt-site .contribution-card p{position:relative;margin:0;color:#576b6e;font-size:14px;line-height:1.74}
+
+#signgpt-site .method-figure{
+  margin:0;padding:14px 14px 18px;border:1px solid var(--line);border-radius:22px;background:#fff;
+  box-shadow:0 16px 46px rgba(20,56,54,.07);
+}
+#signgpt-site .method-figure figcaption{max-width:1040px;margin:14px auto 0;padding:0 10px;color:#5d6f72;font-size:13px;line-height:1.68;text-align:center}
 #signgpt-site .method-figure figcaption strong{color:#274446}
-#signgpt-site .stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
-#signgpt-site .stage-card{padding:19px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#fff,#f5faf8)}
-#signgpt-site .stage-card span{display:inline-grid;place-items:center;width:30px;height:30px;margin-bottom:11px;border-radius:9px;background:var(--brand-soft);color:var(--brand-dark);font-size:12px;font-weight:900}
-#signgpt-site .stage-card h3{margin:0 0 7px;color:#203a3d;font-size:15px}
-#signgpt-site .stage-card p{margin:0;color:#607275;font-size:13px;line-height:1.65}
-#signgpt-site .results-stack{display:grid;gap:22px}
-#signgpt-site .result-card{padding:22px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 14px 40px rgba(26,57,55,.06)}
+#signgpt-site .stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+#signgpt-site .stage-card{
+  padding:20px 22px;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(145deg,#ffffff 0%,#f3faf8 100%);
+}
+#signgpt-site .stage-card span{
+  display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:12px;
+  border-radius:10px;background:var(--brand-soft);color:var(--brand-dark);
+  font-size:12px;font-weight:900;transition:transform .24s ease,background-color .24s ease,color .24s ease;
+}
+#signgpt-site .stage-card:hover span{background:var(--brand);color:#fff;transform:scale(1.08)}
+#signgpt-site .stage-card h3{margin:0 0 7px;color:#203a3d;font-size:15.5px}
+#signgpt-site .stage-card p{margin:0;color:#5d7073;font-size:13.5px;line-height:1.68}
+
+#signgpt-site .results-stack{display:grid;gap:24px}
+#signgpt-site .result-card{
+  padding:24px;border:1px solid var(--line);border-radius:22px;background:#fff;
+  box-shadow:0 14px 40px rgba(20,56,54,.06);
+}
 #signgpt-site .result-card h3{margin:0 0 8px;color:#173234;font-size:19px;line-height:1.35}
-#signgpt-site .result-card>p{margin:0 0 16px;color:#607275;font-size:14px;line-height:1.7}
-#signgpt-site .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+#signgpt-site .result-card>p{margin:0 0 16px;color:#5e7073;font-size:14px;line-height:1.7}
+#signgpt-site .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 #signgpt-site .result-table{width:100%;min-width:900px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 #signgpt-site .result-table.compact{min-width:640px}
-#signgpt-site .result-table th,#signgpt-site .result-table td{padding:10px 9px;border-bottom:1px solid #e6eceb;text-align:center;white-space:nowrap}
+#signgpt-site .result-table th,#signgpt-site .result-table td{padding:10.5px 9px;border-bottom:1px solid #e6eceb;text-align:center;white-space:nowrap;transition:background-color .16s ease}
 #signgpt-site .result-table th:first-child,#signgpt-site .result-table td:first-child{text-align:left;font-weight:800}
-#signgpt-site .result-table thead th{background:#f2f7f6;color:#40585b;font-weight:850}
+#signgpt-site .result-table thead th{background:#f1f7f6;color:#3d5558;font-weight:850}
 #signgpt-site .result-table thead tr:first-child th{border-bottom:1px solid #cfdcda}
 #signgpt-site .result-table tbody tr:last-child td{border-bottom:0}
-#signgpt-site .result-table tbody tr.ours td{background:#eaf7f3;color:#153f3b}
-#signgpt-site .result-table strong{color:#075e57;font-weight:900}
-#signgpt-site .table-note{margin:12px 2px 0!important;color:#718184!important;font-size:11px!important;line-height:1.6!important}
-#signgpt-site .study-highlight{padding:26px;border:1px solid #a9d4cc;border-radius:22px;background:linear-gradient(135deg,#f1fbf8,#f7fbff);box-shadow:0 16px 46px rgba(8,127,114,.09)}
-#signgpt-site .study-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-#signgpt-site .stat{padding:16px;border:1px solid rgba(8,127,114,.16);border-radius:14px;background:rgba(255,255,255,.78)}
-#signgpt-site .stat strong{display:block;color:var(--brand-dark);font-size:25px;letter-spacing:-.03em}
-#signgpt-site .stat span{display:block;margin-top:3px;color:#647679;font-size:11px;line-height:1.45}
-#signgpt-site .study-copy{margin:17px 0 0;color:#53676a;font-size:14px;line-height:1.75}
+#signgpt-site .result-table tbody tr:not(.ours):hover td{background:#f8fbfb}
+#signgpt-site .result-table tbody tr.ours td{background:#e7f7f2;color:#133d39}
+#signgpt-site .result-table tbody tr.ours:hover td{background:#dbf2eb}
+#signgpt-site .result-table strong{color:#065c55;font-weight:900}
+#signgpt-site .table-note{margin:12px 2px 0!important;color:#6f8083!important;font-size:11.5px!important;line-height:1.62!important}
+
+#signgpt-site .study-highlight{
+  padding:28px;border:1px solid #a8d4cc;border-radius:24px;
+  background:linear-gradient(135deg,#eefbf7 0%,#f6faff 100%);
+  box-shadow:0 18px 48px rgba(8,127,114,.09);
+}
+#signgpt-site .study-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+#signgpt-site .stat{
+  padding:18px;border:1px solid rgba(8,127,114,.18);border-radius:16px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(6px);
+}
+#signgpt-site .stat strong{
+  display:block;color:var(--brand-dark);font-size:28px;font-weight:900;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+#signgpt-site .stat span{display:block;margin-top:4px;color:#5f7275;font-size:12px;line-height:1.45}
+#signgpt-site .study-copy{margin:18px 0 0;color:#4f6467;font-size:14.2px;line-height:1.76}
 #signgpt-site .survey-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;margin-top:22px}
-#signgpt-site .survey-card{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}
+#signgpt-site .survey-card{padding:24px;border:1px solid var(--line);border-radius:20px;background:#fff}
 #signgpt-site .survey-card h3{margin:0 0 10px;color:#173234;font-size:17px}
-#signgpt-site .survey-card p{margin:0 0 12px;color:#607275;font-size:13px;line-height:1.7}
+#signgpt-site .survey-card p{margin:0 0 12px;color:#5e7073;font-size:13.5px;line-height:1.72}
 #signgpt-site .survey-card p:last-child{margin-bottom:0}
-#signgpt-site .study-quote{margin:0;padding:17px 18px;border-left:4px solid var(--brand);border-radius:0 12px 12px 0;background:#f2f8f7;color:#40575a;font-size:13px;line-height:1.72}
+#signgpt-site .study-quote{margin:0;padding:17px 18px;border-left:4px solid var(--brand);border-radius:0 12px 12px 0;background:#f1f8f7;color:#3f5659;font-size:13.2px;line-height:1.72}
 #signgpt-site .scale-list{display:grid;gap:12px;margin-top:13px}
-#signgpt-site .scale-item{padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#fbfdfc}
-#signgpt-site .scale-item strong{display:block;margin-bottom:5px;color:#29484a;font-size:13px}
-#signgpt-site .scale-item span{color:#66787a;font-size:12px;line-height:1.6}
-#signgpt-site .demo-section{padding-top:82px;scroll-margin-top:58px}
+#signgpt-site .scale-item{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc}
+#signgpt-site .scale-item strong{display:block;margin-bottom:5px;color:#274648;font-size:13px}
+#signgpt-site .scale-item span{color:#647779;font-size:12.2px;line-height:1.6}
+
+/* Interactive Demo Sections */
+#signgpt-site .demo-section{padding-top:84px;scroll-margin-top:68px}
 #signgpt-site .section-heading{display:grid;grid-template-columns:72px minmax(0,1fr);gap:22px;margin-bottom:28px;align-items:start}
-#signgpt-site .section-index{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:var(--brand);color:#fff;font-size:19px;font-weight:850;box-shadow:0 9px 22px rgba(8,127,114,.18)}
+#signgpt-site .section-index{
+  display:grid;place-items:center;width:58px;height:58px;border-radius:18px;
+  background:linear-gradient(135deg,#087f72,#0e9c8c);color:#fff;font-size:19px;font-weight:850;
+  box-shadow:0 10px 24px rgba(8,127,114,.22);
+}
 #signgpt-site .section-heading h2{margin:0 0 8px;font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;color:#102326}
-#signgpt-site .section-heading p{max-width:810px;margin:0;color:var(--muted);line-height:1.7}
-#signgpt-site .demo-panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 15px 44px rgba(26,57,55,.07);overflow:hidden}
-#signgpt-site .panel-top{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);background:#fbfdfc}
+#signgpt-site .section-heading p{max-width:810px;margin:0;color:var(--muted);line-height:1.72}
+#signgpt-site .demo-panel{
+  background:var(--paper);border:1px solid var(--line);border-radius:24px;
+  box-shadow:0 16px 46px rgba(20,56,54,.07);overflow:hidden;
+}
+#signgpt-site .demo-panel.is-switching .prompt,
+#signgpt-site .demo-panel.is-switching .transcripts,
+#signgpt-site .demo-panel.is-switching .gt-source{
+  animation:caseSwapFade .32s ease;
+}
+#signgpt-site .panel-top{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:#fbfdfc}
 #signgpt-site .sample-tabs{display:flex;gap:8px;flex-wrap:wrap}
-#signgpt-site .sample-tab{border:1px solid var(--line);background:#fff;color:#536467;border-radius:10px;padding:8px 11px;cursor:pointer;font-size:12px;font-weight:800;transition:.18s ease}
-#signgpt-site .sample-tab:hover{transform:translateY(-1px);border-color:#96c8c0}
-#signgpt-site .sample-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
-#signgpt-site .prompt{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:20px;padding:17px 18px;border:1px solid #cfe3df;border-radius:14px;background:linear-gradient(135deg,#f1fbf8,#f7fbff);color:#21383b;line-height:1.6}
+#signgpt-site .sample-tab{border:1px solid var(--line);background:#fff;color:#516366;border-radius:10px;padding:8px 13px;cursor:pointer;font-size:12.5px;font-weight:800}
+#signgpt-site .sample-tab:hover{border-color:#96c8c0}
+#signgpt-site .sample-tab.active{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(8,127,114,.24)}
+#signgpt-site .prompt{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:20px;padding:17px 18px;border:1px solid #cce2de;border-radius:15px;background:linear-gradient(135deg,#f0fbf8,#f6faff);color:#21383b;line-height:1.6}
 #signgpt-site .prompt-label{margin-top:2px;color:var(--brand-dark);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-#signgpt-site .video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 20px 16px}
-#signgpt-site .media-card{position:relative;min-width:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#f3f6f6}
-#signgpt-site .media-card.ours{border-color:#8bcac0;box-shadow:inset 0 0 0 1px rgba(8,127,114,.12)}
-#signgpt-site .media-title{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:#fff;border-bottom:1px solid var(--line);font-weight:850}
-#signgpt-site .media-title small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#7b8b8d}
+#signgpt-site .video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:0 20px 16px}
+#signgpt-site .media-card{position:relative;min-width:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#f3f6f6}
+#signgpt-site .media-card.ours{border-color:#88c8be;box-shadow:inset 0 0 0 1px rgba(8,127,114,.12)}
+#signgpt-site .media-title{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#fff;border-bottom:1px solid var(--line);font-weight:850}
+#signgpt-site .media-title small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#087f72;background:var(--brand-soft);padding:2px 7px;border-radius:99px}
 #signgpt-site .media-card video,#signgpt-site .motion-view video,#signgpt-site .pipeline-motion video{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:linear-gradient(135deg,#f1f4f4,#e8efee)}
 #signgpt-site .media-card video.held{filter:saturate(.75)}
 #signgpt-site .hold-flag{position:absolute;right:9px;bottom:9px;display:none;padding:5px 8px;border-radius:7px;background:rgba(16,35,38,.82);color:#fff;font-size:10px;font-weight:750}
 #signgpt-site .media-card.is-held .hold-flag{display:block}
 #signgpt-site .transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:15px 20px 20px}
-#signgpt-site .control{border:1px solid var(--line);border-radius:10px;background:#fff;color:#294144;padding:9px 12px;cursor:pointer;font-weight:750}
+#signgpt-site .control{border:1px solid var(--line);border-radius:10px;background:#fff;color:#294144;padding:9px 13px;cursor:pointer;font-weight:750}
 #signgpt-site .control.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-#signgpt-site .control:hover{filter:brightness(.97)}
 #signgpt-site .timeline{flex:1;min-width:180px;accent-color:var(--brand)}
 #signgpt-site .frame-readout{min-width:110px;text-align:right;color:#66777a;font-size:12px;font-variant-numeric:tabular-nums}
 #signgpt-site code{padding:2px 5px;border-radius:5px;background:#edf2f1;color:#355b58;font-size:.92em}
+
 #signgpt-site .slt-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.42fr);gap:18px;padding:20px}
-#signgpt-site .motion-view{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#f2f5f5;align-self:start}
+#signgpt-site .motion-view{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#f2f5f5;align-self:start}
 #signgpt-site .motion-view .media-title{border-bottom:1px solid var(--line)}
-#signgpt-site .transcripts{display:grid;gap:11px}
-#signgpt-site .text-result{padding:16px 17px;border:1px solid var(--line);border-radius:14px;background:#fff}
-#signgpt-site .text-result.ours{border-color:#94cec5;background:#fbfffe}
+#signgpt-site .transcripts{display:grid;gap:12px}
+#signgpt-site .text-result{padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:#fff}
+#signgpt-site .text-result.ours{border-color:#90cdc4;background:#fafffe}
 #signgpt-site .text-label{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;font-weight:850;color:#526568;text-transform:uppercase;letter-spacing:.055em}
 #signgpt-site .text-body{font-size:16px;line-height:1.8;color:#233a3d}
-#signgpt-site .token{display:inline;padding:2px 1px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#signgpt-site .token{display:inline;padding:2px 2px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #signgpt-site .token.correct{color:var(--good);background:var(--good-bg)}
 #signgpt-site .token.wrong{color:var(--bad);background:var(--bad-bg);text-decoration:underline;text-decoration-color:rgba(195,61,69,.35);text-underline-offset:3px}
-#signgpt-site .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:#738184;font-size:11px}
+#signgpt-site .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:#738184;font-size:11.5px}
 #signgpt-site .legend i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:3px;vertical-align:-1px}
 #signgpt-site .legend .green{background:var(--good)}#signgpt-site .legend .red{background:var(--bad)}
+
 #signgpt-site .pipeline-wrap{padding:20px}
-#signgpt-site .gt-source{display:grid;grid-template-columns:190px 1fr;gap:18px;padding:15px;border:1px solid #cfe3df;border-radius:16px;background:linear-gradient(135deg,#f0faf7,#f8fbff)}
+#signgpt-site .gt-source{display:grid;grid-template-columns:190px 1fr;gap:18px;padding:16px;border:1px solid #cce2de;border-radius:16px;background:linear-gradient(135deg,#effaf7,#f7fbff)}
 #signgpt-site .pipeline-motion{border-radius:12px;overflow:hidden;background:#eaf0ef}
 #signgpt-site .pipeline-motion video{aspect-ratio:16/10}
 #signgpt-site .source-copy{align-self:center}
 #signgpt-site .source-copy h3{margin:0 0 8px;font-size:12px;letter-spacing:.07em;color:var(--brand-dark);text-transform:uppercase}
 #signgpt-site .source-copy p{margin:0 0 8px;color:#203a3d;font-size:17px;line-height:1.55}
-#signgpt-site .source-copy small{display:block;color:#718285;word-break:break-all}
-#signgpt-site .branch{position:relative;height:42px;margin:auto;width:68%;border-left:2px solid #b8cfcb;border-right:2px solid #b8cfcb;border-top:2px solid #b8cfcb;transform:translateY(20px);opacity:.35;transition:.5s ease}
+#signgpt-site .branch{
+  position:relative;height:42px;margin:auto;width:68%;
+  border-left:2px solid #b8cfcb;border-right:2px solid #b8cfcb;border-top:2px solid #b8cfcb;
+  border-radius:8px 8px 0 0;transform:translateY(20px);opacity:.35;transition:.5s ease;
+}
+#signgpt-site .pipeline-wrap:is(.stage-1,.stage-2,.stage-3) .branch{
+  border-color:var(--brand-mid);
+  box-shadow:0 -3px 16px rgba(8,127,114,.14);
+}
 #signgpt-site .pipeline-lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-#signgpt-site .lane{border:1px solid var(--line);border-radius:16px;background:#fafcfc;overflow:hidden;transition:.35s ease}
-#signgpt-site .lane.ours{border-color:#8bcac0;background:#fbfffe}
+#signgpt-site .lane{border:1px solid var(--line);border-radius:16px;background:#fafcfc;overflow:hidden}
+#signgpt-site .lane.ours{border-color:#88c8be;background:#fbfffe}
 #signgpt-site .lane-head{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--line);background:#fff;font-weight:900}
+#signgpt-site .lane-head small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#087f72;background:var(--brand-soft);padding:2px 7px;border-radius:99px}
 #signgpt-site .pipeline-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;min-height:310px}
-#signgpt-site .pipe-step{position:relative;padding:16px 13px;border-right:1px solid var(--line);opacity:.35;transform:translateY(8px);transition:.45s ease}
+#signgpt-site .pipe-step{position:relative;padding:16px 13px;border-right:1px solid var(--line);opacity:.35;transform:translateY(10px);transition:opacity .48s ease,transform .48s cubic-bezier(.22,1,.36,1),background-color .35s ease,box-shadow .35s ease}
 #signgpt-site .pipe-step:last-child{border-right:0}
 #signgpt-site .pipe-step:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:31px;z-index:2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--line);color:#91a3a4;font-size:12px}
 #signgpt-site .step-kicker{color:#849294;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
@@ -187,107 +502,280 @@ body{margin:0;background:#f7faf9;color:#102326}
 #signgpt-site .pipe-step .mini-motion video{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#edf2f1}
 #signgpt-site .expand-video{width:100%;margin-top:9px;padding:8px 10px;border:1px solid #cbdedb;border-radius:9px;background:#fff;color:var(--brand-dark);cursor:pointer;font-size:11px;font-weight:850;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
 #signgpt-site .expand-video:hover{transform:translateY(-1px);background:#eff9f6;box-shadow:0 7px 18px rgba(8,127,114,.12)}
-#signgpt-site .video-dialog{width:min(900px,92vw);max-width:none;padding:0;border:0;border-radius:20px;background:#0d1517;box-shadow:0 28px 90px rgba(0,0,0,.42);overflow:hidden}
-#signgpt-site .video-dialog::backdrop{background:rgba(7,20,22,.76);backdrop-filter:blur(5px)}
-#signgpt-site .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;background:#fff;color:#20383b;font-weight:850}
-#signgpt-site .dialog-close{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:#30484b;cursor:pointer;font-size:19px;line-height:1}
-#signgpt-site .video-dialog video{display:block;width:100%;max-height:78vh;background:#0d1517;object-fit:contain}
 #signgpt-site .pipeline-wrap.stage-1 .branch,#signgpt-site .pipeline-wrap.stage-1 .pipe-step[data-stage="1"],#signgpt-site .pipeline-wrap.stage-2 .branch,#signgpt-site .pipeline-wrap.stage-2 .pipe-step[data-stage="1"],#signgpt-site .pipeline-wrap.stage-2 .pipe-step[data-stage="2"],#signgpt-site .pipeline-wrap.stage-3 .branch,#signgpt-site .pipeline-wrap.stage-3 .pipe-step{opacity:1;transform:none}
-#signgpt-site .pipeline-wrap.stage-1 .pipe-step[data-stage="1"],#signgpt-site .pipeline-wrap.stage-2 .pipe-step[data-stage="2"],#signgpt-site .pipeline-wrap.stage-3 .pipe-step[data-stage="3"]{background:#f0faf7;box-shadow:inset 0 3px 0 var(--brand)}
-#signgpt-site .pipeline-status{margin-left:auto;color:#6b7e80;font-size:12px;font-weight:750}
-#signgpt-site .footer{text-align:center;padding:34px 20px;border-top:1px solid var(--line);color:#849294;font-size:12px;background:#fff}
-@media(max-width:900px){#signgpt-site .contribution-grid,#signgpt-site .stage-grid{grid-template-columns:1fr}#signgpt-site .study-stats{grid-template-columns:repeat(2,1fr)}#signgpt-site .survey-grid{grid-template-columns:1fr}#signgpt-site .slt-layout{grid-template-columns:1fr}#signgpt-site .pipeline-steps{grid-template-columns:1fr;min-height:0}#signgpt-site .pipe-step{border-right:0;border-bottom:1px solid var(--line)}#signgpt-site .pipe-step:last-child{border-bottom:0}#signgpt-site .pipe-step:not(:last-child)::after{content:"↓";top:auto;bottom:-10px;right:calc(50% - 10px)}}
-@media(max-width:720px){#signgpt-site .nav-links{display:none}#signgpt-site .hero{padding:68px 18px 60px}#signgpt-site .shell{padding:0 12px 60px}#signgpt-site .paper-overview{padding-top:54px}#signgpt-site .overview-head{align-items:flex-start;flex-direction:column}#signgpt-site .abstract-card{padding:20px 18px}#signgpt-site .teaser-figure{margin-top:20px;padding-top:18px}#signgpt-site .content-section,#signgpt-site .demo-section{padding-top:60px}#signgpt-site .method-figure{padding:7px 7px 14px}#signgpt-site .result-card,#signgpt-site .study-highlight,#signgpt-site .survey-card{padding:17px}#signgpt-site .study-stats{grid-template-columns:1fr 1fr}#signgpt-site .section-heading{grid-template-columns:1fr;gap:12px}#signgpt-site .section-index{width:46px;height:46px;border-radius:13px;font-size:16px}#signgpt-site .panel-top{align-items:flex-start;flex-direction:column}#signgpt-site .video-grid{grid-template-columns:1fr;padding:0 12px 12px}#signgpt-site .prompt{margin:12px;grid-template-columns:1fr;gap:4px}#signgpt-site .transport{padding:12px}#signgpt-site .frame-readout{text-align:left}#signgpt-site .gt-source{grid-template-columns:1fr}#signgpt-site .pipeline-lanes{grid-template-columns:1fr}#signgpt-site .branch{display:none}#signgpt-site .pipeline-wrap{padding:12px}}
-@keyframes title-word-reveal{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){#signgpt-site *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+#signgpt-site .pipeline-wrap.stage-1 .pipe-step[data-stage="1"],#signgpt-site .pipeline-wrap.stage-2 .pipe-step[data-stage="2"],#signgpt-site .pipeline-wrap.stage-3 .pipe-step[data-stage="3"]{background:#eefaf7;box-shadow:inset 0 3px 0 var(--brand)}
+#signgpt-site .pipeline-status{
+  margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:99px;background:#f0f7f6;border:1px solid #d5e6e3;
+  color:#4f686a;font-size:12px;font-weight:750;
+}
+
+/* Citation / BibTeX Card */
+#signgpt-site .citation-card{
+  position:relative;padding:24px 26px;border:1px solid var(--line);border-radius:22px;
+  background:#ffffff;box-shadow:0 14px 40px rgba(20,56,54,.06);
+}
+#signgpt-site .citation-top{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+#signgpt-site .citation-top p{margin:0;color:var(--muted);font-size:14px}
+#signgpt-site .copy-bib-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 15px;border-radius:99px;
+  border:1px solid rgba(8,127,114,.3);background:var(--brand-soft);color:var(--brand-dark);
+  font-size:12.5px;font-weight:800;cursor:pointer;
+}
+#signgpt-site .copy-bib-btn.is-copied{
+  background:var(--brand);border-color:var(--brand);color:#fff;
+}
+#signgpt-site .bib-pre{
+  margin:0;padding:18px 20px;border-radius:14px;overflow-x:auto;
+  background:#102326;color:#d9f1ed;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:12.5px;line-height:1.72;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* Modal Dialogs (Video & Zoomed Figure) */
+#signgpt-site .video-dialog,#signgpt-site .figure-dialog{
+  width:min(960px,92vw);max-width:none;padding:0;border:0;border-radius:20px;
+  background:#0d1517;box-shadow:0 28px 90px rgba(0,0,0,.44);overflow:hidden;
+}
+#signgpt-site .figure-dialog{width:min(1140px,94vw);background:#fff}
+#signgpt-site .video-dialog::backdrop,#signgpt-site .figure-dialog::backdrop{
+  background:rgba(7,20,22,.76);backdrop-filter:blur(6px);
+}
+#signgpt-site .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 18px;background:#fff;color:#20383b;font-weight:850;border-bottom:1px solid var(--line)}
+#signgpt-site .dialog-close{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:#30484b;cursor:pointer;font-size:19px;line-height:1;transition:background-color .18s ease,border-color .18s ease}
+#signgpt-site .dialog-close:hover{background:#f0f7f6;border-color:var(--brand)}
+#signgpt-site .video-dialog video{display:block;width:100%;max-height:78vh;background:#0d1517;object-fit:contain}
+#signgpt-site .figure-dialog img{display:block;width:100%;max-height:82vh;object-fit:contain;background:#fff;padding:14px}
+
+/* Footer */
+#signgpt-site .footer{
+  text-align:center;padding:34px 20px;border-top:1px solid var(--line);
+  color:#6c8083;font-size:13px;background:#fff;line-height:1.7;
+}
+#signgpt-site .footer a{color:var(--brand-dark);font-weight:700;text-decoration:none}
+#signgpt-site .footer a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Animations */
+@keyframes title-word-reveal{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes badgePulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@keyframes orbDriftA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(42px,28px,0) scale(1.12)}}
+@keyframes orbDriftB{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-38px,32px,0) scale(1.08)}}
+@keyframes orbDriftC{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(26px,-22px,0) scale(1.1)}}
+@keyframes caseSwapFade{from{opacity:.42;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* Responsive Breakpoints */
+@media(max-width:900px){
+  #signgpt-site .contribution-grid,#signgpt-site .stage-grid{grid-template-columns:1fr}
+  #signgpt-site .study-stats{grid-template-columns:repeat(2,1fr)}
+  #signgpt-site .survey-grid{grid-template-columns:1fr}
+  #signgpt-site .slt-layout{grid-template-columns:1fr}
+  #signgpt-site .pipeline-steps{grid-template-columns:1fr;min-height:0}
+  #signgpt-site .pipe-step{border-right:0;border-bottom:1px solid var(--line)}
+  #signgpt-site .pipe-step:last-child{border-bottom:0}
+  #signgpt-site .pipe-step:not(:last-child)::after{content:"↓";top:auto;bottom:-10px;right:calc(50% - 10px)}
+}
+@media(max-width:720px){
+  #signgpt-site .nav-links{display:none}
+  #signgpt-site .hero{padding:58px 18px 54px}
+  #signgpt-site .shell{padding:0 12px 64px}
+  #signgpt-site .paper-overview{padding-top:52px}
+  #signgpt-site .overview-head{align-items:flex-start;flex-direction:column}
+  #signgpt-site .abstract-card{padding:20px 18px}
+  #signgpt-site .teaser-figure{margin-top:20px;padding-top:18px}
+  #signgpt-site .content-section,#signgpt-site .demo-section{padding-top:60px}
+  #signgpt-site .method-figure{padding:8px 8px 14px}
+  #signgpt-site .result-card,#signgpt-site .study-highlight,#signgpt-site .survey-card,#signgpt-site .citation-card{padding:18px}
+  #signgpt-site .study-stats{grid-template-columns:1fr 1fr}
+  #signgpt-site .section-heading{grid-template-columns:1fr;gap:12px}
+  #signgpt-site .section-index{width:46px;height:46px;border-radius:13px;font-size:16px}
+  #signgpt-site .panel-top{align-items:flex-start;flex-direction:column}
+  #signgpt-site .video-grid{grid-template-columns:1fr;padding:0 12px 12px}
+  #signgpt-site .prompt{margin:12px;grid-template-columns:1fr;gap:4px}
+  #signgpt-site .transport{padding:12px}
+  #signgpt-site .frame-readout{text-align:left}
+  #signgpt-site .gt-source{grid-template-columns:1fr}
+  #signgpt-site .pipeline-lanes{grid-template-columns:1fr}
+  #signgpt-site .branch{display:none}
+  #signgpt-site .pipeline-wrap{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #signgpt-site *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+  #signgpt-site .reveal{opacity:1!important;transform:none!important}
+}
 </style>
+</head>
+<body>
 <main id="signgpt-site">
-  <nav class="site-nav" aria-label="Main navigation">
-    <a class="wordmark" href="#top">Sign<i>GPT</i></a>
+  <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+    <a class="wordmark" href="#top"><span class="wordmark-dot" aria-hidden="true"></span>Sign<i>GPT</i></a>
     <div class="nav-links">
-      <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#study">User Study</a><a href="#slg">Demos</a>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#study">User Study</a>
+      <a href="#slg">Demos</a>
+      <a href="#citation">Citation</a>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </nav>
 
   <header class="hero" id="top">
+    <div class="hero-grid-pattern" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
+    <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
     <div class="hero-inner">
+      <div class="hero-badge-row">
+        <a class="venue-badge" href="https://arxiv.org/abs/2609.21709" target="_blank" rel="noopener noreferrer">
+          <span class="badge-pulse" aria-hidden="true"></span>
+          arXiv:2609.21709 &middot; 2026
+        </a>
+      </div>
+
       <h1>SignGPT: Toward LLM-Mediated Sign Language <span class="task-word task-slc-word">Interaction</span> through Gloss-Free <span class="task-word task-slt-word">Translation</span> and <span class="task-word task-slg-word">Generation</span></h1>
+
+      <div class="authors-block">
+        <div class="author-list">
+          <span class="author-item"><a href="https://scholar.google.com/citations?user=h1PooycAAAAJ&amp;hl=zh-CN&amp;oi=sra" target="_blank" rel="noopener noreferrer">Ronghui Li</a><sup>1,*</sup></span>
+          <span class="author-item"><a href="https://jundong-dev.github.io/" target="_blank" rel="noopener noreferrer">Jun Dong</a><sup>1,*</sup></span>
+          <span class="author-item">Zhongyuan Hu<sup>1</sup></span>
+          <span class="author-item">Zunnan Xu<sup>2</sup></span>
+          <span class="author-item">Jun Zhou<sup>1</sup></span>
+          <span class="author-item">Liyuan Chen<sup>3</sup></span>
+          <span class="author-item">Shuoling Liu<sup>3</sup></span>
+          <span class="author-item">Jiangpeng Yan<sup>3</sup></span>
+          <span class="author-item">Jie Guo<sup>4</sup></span>
+          <span class="author-item"><a href="https://scholar.google.com/citations?user=Xrh1OIUAAAAJ&amp;hl=zh-CN&amp;oi=sra" target="_blank" rel="noopener noreferrer">Xiu Li</a><sup>1,&dagger;</sup></span>
+          <span class="author-item">Linchao Bao<sup>5</sup></span>
+        </div>
+
+        <div class="affiliations-list">
+          <span class="affil-item"><sup>1</sup> Tsinghua University</span>
+          <span class="affil-item"><sup>2</sup> Nanyang Technological University</span>
+          <span class="affil-item"><sup>3</sup> E Fund</span>
+          <span class="affil-item"><sup>4</sup> Peng Cheng Laboratory</span>
+          <span class="affil-item"><sup>5</sup> Tencent AI Lab</span>
+        </div>
+
+        <p class="author-notes">
+          <sup>*</sup> Co-first authors &nbsp;&middot;&nbsp; <sup>&dagger;</sup> Corresponding author (<a href="mailto:li.xiu@sz.tsinghua.edu.cn">li.xiu@sz.tsinghua.edu.cn</a>)
+        </p>
+      </div>
+
       <p class="lead">A unified pose-based framework for bidirectional sign language understanding, generation, and exploratory sign-to-sign interaction.</p>
-      <div class="task-pills"><a class="task-slg" href="#slg">SLG · Sign Generation</a><a class="task-slt" href="#slt">SLT · Translation</a><a class="task-slc" href="#slc">SLC · Conversation</a><a class="code-coming" href="https://github.com/JunDong-dev/SignGPT" target="_blank" rel="noopener" aria-label="Source code on GitHub">Code on GitHub</a></div>
+
+      <div class="resource-links">
+        <a class="resource-btn is-primary" href="https://arxiv.org/abs/2609.21709" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          arXiv Paper
+        </a>
+        <a class="resource-btn is-ghost" href="https://arxiv.org/pdf/2609.21709" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PDF
+        </a>
+        <a class="resource-btn" href="https://github.com/JunDong-dev/SignGPT" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code on GitHub
+        </a>
+        <a class="resource-btn is-ghost" href="#citation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/><path d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <div class="task-pills">
+        <a class="task-slg" href="#slg">SLG &middot; Sign Generation</a>
+        <a class="task-slt" href="#slt">SLT &middot; Translation</a>
+        <a class="task-slc" href="#slc">SLC &middot; Conversation</a>
+      </div>
     </div>
   </header>
 
   <div class="shell">
-    <section class="paper-overview" id="overview">
+    <section class="paper-overview reveal" id="overview">
       <div class="overview-head"><div><span class="overview-kicker">About the paper</span><h2>One model for sign language translation, generation, and conversation</h2></div></div>
       <article class="abstract-card">
         <h3>Abstract</h3>
-        <p>Large language models (LLMs) provide limited support for sign language interaction. Unifying sign language translation (SLT) and generation (SLG) to enable sign language as both input and output can reduce switching between models during sign–text interaction. We present SignGPT, a unified, pose-based framework for gloss-free SLT and SLG. SignGPT integrates part-aware hierarchical representations of body, hand, and facial motion into a shared language model and employs asymmetric multi-token prediction and progressive training for bidirectional modeling. We evaluate SignGPT on How2Sign (ASL) and Phoenix-2014T (DGS) through benchmark comparisons, qualitative analyses, and component ablations. An exploratory study with 12 Deaf ASL signers assesses an LLM-mediated sign-to-sign response pipeline, highlighting the potential of unified modeling to support sign language conversation (SLC).</p>
+        <p>Large language models (LLMs) provide limited support for sign language interaction. Unifying sign language translation (SLT) and generation (SLG) to enable sign language as both input and output can reduce switching between models during sign&ndash;text interaction. We present SignGPT, a unified, pose-based framework for gloss-free SLT and SLG. SignGPT integrates part-aware hierarchical representations of body, hand, and facial motion into a shared language model and employs asymmetric multi-token prediction and progressive training for bidirectional modeling. We evaluate SignGPT on How2Sign (ASL) and Phoenix-2014T (DGS) through benchmark comparisons, qualitative analyses, and component ablations. An exploratory study with 12 Deaf ASL signers assesses an LLM-mediated sign-to-sign response pipeline, highlighting the potential of unified modeling to support sign language conversation (SLC).</p>
         <figure class="teaser-figure">
-          <img src="signgpt-overview.png" width="1652" height="577" loading="eager" alt="SignGPT translation, generation, and one-turn sign-to-sign response pipeline">
+          <div class="zoomable-img-wrap" data-zoom-title="Figure 1 · SignGPT Overview" tabindex="0" role="button" aria-label="Enlarge SignGPT overview figure">
+            <img src="signgpt-overview.png" width="1652" height="577" loading="eager" alt="SignGPT translation, generation, and one-turn sign-to-sign response pipeline">
+            <span class="zoom-hint">&#x2922; Click to enlarge</span>
+          </div>
           <figcaption><strong>SignGPT overview.</strong> A central SignGPT model connects translation and generation. On the left, a text instruction is converted into a sequence of signing avatars. In the middle, an input signing sequence is translated into text. On the right, a signed question is translated, answered in English, and converted into a signed response, illustrating the one-turn response pipeline.</figcaption>
         </figure>
       </article>
     </section>
 
     <section class="content-section" id="contributions">
-      <div class="content-heading"><span class="content-kicker">Contributions</span><h2>Connecting representation, bidirectional modeling, and interaction</h2><p>SignGPT is designed and evaluated as a unified framework rather than as isolated translation and generation systems.</p></div>
+      <div class="content-heading reveal"><span class="content-kicker">Contributions</span><h2>Connecting representation, bidirectional modeling, and interaction</h2><p>SignGPT is designed and evaluated as a unified framework rather than as isolated translation and generation systems.</p></div>
       <div class="contribution-grid">
-        <article class="contribution-card" data-number="01"><h3>Unified sign-text modeling</h3><p>We present SignGPT, a unified pose-based framework that connects gloss-free sign-to-text translation and text-to-sign generation through part-aware motion quantization, shared hidden states, and heterogeneous prediction heads.</p></article>
-        <article class="contribution-card" data-number="02"><h3>Benchmarks and ablations</h3><p>We provide benchmark comparisons and component ablations on ASL and DGS datasets, separately evaluating motion reconstruction quality and task-level translation and generation performance.</p></article>
-        <article class="contribution-card" data-number="03"><h3>Exploratory interaction study</h3><p>We construct an exploratory LLM-mediated sign-to-sign response pipeline and examine raters' perceptions of response appropriateness and motion smoothness, characterizing its opportunities and current limitations.</p></article>
+        <article class="contribution-card reveal" style="--reveal-delay:0ms" data-number="01"><h3>Unified sign-text modeling</h3><p>We present SignGPT, a unified pose-based framework that connects gloss-free sign-to-text translation and text-to-sign generation through part-aware motion quantization, shared hidden states, and heterogeneous prediction heads.</p></article>
+        <article class="contribution-card reveal" style="--reveal-delay:90ms" data-number="02"><h3>Benchmarks and ablations</h3><p>We provide benchmark comparisons and component ablations on ASL and DGS datasets, separately evaluating motion reconstruction quality and task-level translation and generation performance.</p></article>
+        <article class="contribution-card reveal" style="--reveal-delay:180ms" data-number="03"><h3>Exploratory interaction study</h3><p>We construct an exploratory LLM-mediated sign-to-sign response pipeline and examine raters' perceptions of response appropriateness and motion smoothness, characterizing its opportunities and current limitations.</p></article>
       </div>
     </section>
 
     <section class="content-section" id="method">
-      <div class="content-heading"><span class="content-kicker">Method</span><h2>Three-stage progressive training</h2><p>Part-aware motion tokenization supplies structured sign representations to a shared language model, which is then adapted for both mapping directions and prompted task use.</p></div>
-      <figure class="method-figure">
-        <img src="signgpt-method.png" width="2074" height="1192" loading="lazy" alt="The three training stages of SignGPT: PHVQ tokenization, bidirectional task pre-training, and instruction fine-tuning">
+      <div class="content-heading reveal"><span class="content-kicker">Method</span><h2>Three-stage progressive training</h2><p>Part-aware motion tokenization supplies structured sign representations to a shared language model, which is then adapted for both mapping directions and prompted task use.</p></div>
+      <figure class="method-figure reveal">
+        <div class="zoomable-img-wrap" data-zoom-title="Figure 2 · SignGPT Three-Stage Progressive Training" tabindex="0" role="button" aria-label="Enlarge SignGPT method figure">
+          <img src="signgpt-method.png" width="2074" height="1192" loading="lazy" alt="The three training stages of SignGPT: PHVQ tokenization, bidirectional task pre-training, and instruction fine-tuning">
+          <span class="zoom-hint">&#x2922; Click to enlarge</span>
+        </div>
         <figcaption><strong>Figure 2. Overview of SignGPT's three training stages.</strong> (1) PHVQ discretizes continuous body and hand motion, with an optional text-alignment objective; (2) GHMLM is jointly trained on SLG and SLT and uses AMTP to decode text or part-aware motion tokens; and (3) instruction fine-tuning supports prompted translation and generation.</figcaption>
       </figure>
       <div class="stage-grid">
-        <article class="stage-card"><span>01</span><h3>Part-aware tokenization</h3><p>PHVQ models a body-face stream and two hand streams, using body-to-hand conditioning and bidirectional multiscale temporal encoding.</p></article>
-        <article class="stage-card"><span>02</span><h3>Bidirectional joint training</h3><p>GHMLM reuses PHVQ features as motion embeddings and predicts either text or synchronized part-aware motion tokens from shared hidden states.</p></article>
-        <article class="stage-card"><span>03</span><h3>Instruction fine-tuning</h3><p>Progressive LoRA-based training equips each dataset-specific model to follow prompted sign-to-text and text-to-sign instructions.</p></article>
+        <article class="stage-card reveal" style="--reveal-delay:0ms"><span>01</span><h3>Part-aware tokenization</h3><p>PHVQ models a body-face stream and two hand streams, using body-to-hand conditioning and bidirectional multiscale temporal encoding.</p></article>
+        <article class="stage-card reveal" style="--reveal-delay:90ms"><span>02</span><h3>Bidirectional joint training</h3><p>GHMLM reuses PHVQ features as motion embeddings and predicts either text or synchronized part-aware motion tokens from shared hidden states.</p></article>
+        <article class="stage-card reveal" style="--reveal-delay:180ms"><span>03</span><h3>Instruction fine-tuning</h3><p>Progressive LoRA-based training equips each dataset-specific model to follow prompted sign-to-text and text-to-sign instructions.</p></article>
       </div>
     </section>
 
     <section class="content-section" id="results">
-      <div class="content-heading"><span class="content-kicker">Experiments</span><h2>Benchmark results on DGS and ASL</h2></div>
+      <div class="content-heading reveal"><span class="content-kicker">Experiments</span><h2>Benchmark results on DGS and ASL</h2></div>
       <div class="results-stack">
-        <article class="result-card">
+        <article class="result-card reveal">
           <h3>Table 1. Sign language generation (SLG) on Phoenix-2014T and How2Sign</h3>
           <p>SignGPT's part-aware representation substantially reduces aggregate DTW-JPE relative to the matched MotionGPT<sup>*</sup> adaptation. The optional text-space alignment variant gives small additional gains.</p>
           <div class="table-scroll"><table class="result-table" aria-label="Sign language generation benchmark results">
-            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Bi-T</th><th rowspan="2">Gloss</th><th colspan="2">Input</th><th colspan="3">Phoenix-2014T · DTW ↓</th><th colspan="3">How2Sign · DTW ↓</th></tr><tr><th>Pose</th><th>RGB</th><th>Body</th><th>Hand</th><th>Avg</th><th>Body</th><th>Hand</th><th>Avg</th></tr></thead>
+            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Bi-T</th><th rowspan="2">Gloss</th><th colspan="2">Input</th><th colspan="3">Phoenix-2014T &middot; DTW &darr;</th><th colspan="3">How2Sign &middot; DTW &darr;</th></tr><tr><th>Pose</th><th>RGB</th><th>Body</th><th>Hand</th><th>Avg</th><th>Body</th><th>Hand</th><th>Avg</th></tr></thead>
             <tbody>
-              <tr><td>MotionGPT<sup>*</sup></td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>8.97</td><td>10.14</td><td>9.45</td><td>9.43</td><td>10.96</td><td>9.82</td></tr>
-              <tr><td>SOKE</td><td>—</td><td>—</td><td>✓</td><td>—</td><td><strong>2.58</strong></td><td>5.89</td><td><strong>4.26</strong></td><td>7.92</td><td><strong>3.07</strong></td><td>5.49</td></tr>
-              <tr><td>T2S-GPT</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>7.32</td><td>9.86</td><td>8.28</td><td>7.15</td><td>11.21</td><td>8.49</td></tr>
-              <tr><td>MoMask</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>3.55</td><td>6.75</td><td>5.38</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr><td>NSA</td><td>—</td><td>—</td><td>✓</td><td>—</td><td><u>3.09</u></td><td>6.80</td><td>5.41</td><td>7.83</td><td>7.33</td><td>7.44</td></tr>
-              <tr class="ours"><td>SignGPT+TSA (Ours)</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>3.31</td><td><strong>4.98</strong></td><td><u>4.32</u></td><td><strong>4.98</strong></td><td><u>4.11</u></td><td><strong>4.76</strong></td></tr>
-              <tr class="ours"><td>SignGPT (Ours)</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>3.35</td><td><u>5.07</u></td><td>4.36</td><td><u>5.05</u></td><td>4.18</td><td><u>4.82</u></td></tr>
+              <tr><td>MotionGPT<sup>*</sup></td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>8.97</td><td>10.14</td><td>9.45</td><td>9.43</td><td>10.96</td><td>9.82</td></tr>
+              <tr><td>SOKE</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td><strong>2.58</strong></td><td>5.89</td><td><strong>4.26</strong></td><td>7.92</td><td><strong>3.07</strong></td><td>5.49</td></tr>
+              <tr><td>T2S-GPT</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>7.32</td><td>9.86</td><td>8.28</td><td>7.15</td><td>11.21</td><td>8.49</td></tr>
+              <tr><td>MoMask</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>3.55</td><td>6.75</td><td>5.38</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>NSA</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td><u>3.09</u></td><td>6.80</td><td>5.41</td><td>7.83</td><td>7.33</td><td>7.44</td></tr>
+              <tr class="ours"><td>SignGPT+TSA (Ours)</td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>3.31</td><td><strong>4.98</strong></td><td><u>4.32</u></td><td><strong>4.98</strong></td><td><u>4.11</u></td><td><strong>4.76</strong></td></tr>
+              <tr class="ours"><td>SignGPT (Ours)</td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>3.35</td><td><u>5.07</u></td><td>4.36</td><td><u>5.05</u></td><td>4.18</td><td><u>4.82</u></td></tr>
             </tbody>
           </table></div>
-          <p class="table-note">DTW-JPE is reported for the body, hands, and the aggregate labeled “Avg” in each implementation. Bi-T indicates support for both sign-to-text and text-to-sign directions within one dataset-specific model. SignGPT+TSA uses the optional text-embedding alignment objective with paired sentence-level translations during PHVQ training. MotionGPT<sup>*</sup> results are reproduced using our matched sign-language adaptation; all other baseline values are transcribed from the source studies cited for the corresponding results. Bold and underline mark the best and second-best values.</p>
+          <p class="table-note">DTW-JPE is reported for the body, hands, and the aggregate labeled &ldquo;Avg&rdquo; in each implementation. Bi-T indicates support for both sign-to-text and text-to-sign directions within one dataset-specific model. SignGPT+TSA uses the optional text-embedding alignment objective with paired sentence-level translations during PHVQ training. MotionGPT<sup>*</sup> results are reproduced using our matched sign-language adaptation; all other baseline values are transcribed from the source studies cited for the corresponding results. Bold and underline mark the best and second-best values.</p>
         </article>
 
-        <article class="result-card">
+        <article class="result-card reveal">
           <h3>Table 2. Sign language translation (SLT) on Phoenix-2014T and How2Sign</h3>
           <p>SignGPT remains gloss-free and bidirectional while achieving the strongest listed How2Sign translation scores. Phoenix-2014T comparisons include methods with different input modalities and task-specific priors.</p>
           <div class="table-scroll"><table class="result-table" aria-label="Sign language translation benchmark results">
-            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Bi-T</th><th rowspan="2">Gloss</th><th colspan="2">Input</th><th colspan="4">Phoenix-2014T · Dev / Test</th><th colspan="2">How2Sign · Test</th></tr><tr><th>Pose</th><th>RGB</th><th>Dev B4 ↑</th><th>Dev R ↑</th><th>Test B4 ↑</th><th>Test R ↑</th><th>B4 ↑</th><th>R ↑</th></tr></thead>
+            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Bi-T</th><th rowspan="2">Gloss</th><th colspan="2">Input</th><th colspan="4">Phoenix-2014T &middot; Dev / Test</th><th colspan="2">How2Sign &middot; Test</th></tr><tr><th>Pose</th><th>RGB</th><th>Dev B4 &uarr;</th><th>Dev R &uarr;</th><th>Test B4 &uarr;</th><th>Test R &uarr;</th><th>B4 &uarr;</th><th>R &uarr;</th></tr></thead>
             <tbody>
-              <tr><td>MotionGPT<sup>*</sup></td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>11.53</td><td>27.14</td><td>10.98</td><td>27.05</td><td>8.72</td><td>28.61</td></tr>
-              <tr><td>SLTCC</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>11.8</td><td>31.1</td></tr>
-              <tr><td>SLT</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>20.69</td><td>45.54</td><td>20.17</td><td><u>45.34</u></td><td>—</td><td>—</td></tr>
-              <tr><td>CSGCR</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>15.08</td><td>38.96</td><td>15.18</td><td>38.85</td><td>—</td><td>—</td></tr>
-              <tr><td>Uni-Sign</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>14.9</td><td>36.0</td></tr>
-              <tr><td>SignLLM</td><td>—</td><td>—</td><td>—</td><td>✓</td><td><strong>25.25</strong></td><td><u>47.23</u></td><td>23.40</td><td>44.49</td><td>—</td><td>—</td></tr>
-              <tr><td>MixSignGraph</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>24.87</td><td><strong>51.71</strong></td><td><strong>24.02</strong></td><td><strong>51.14</strong></td><td>10.41</td><td>28.01</td></tr>
-              <tr class="ours"><td>SignGPT+TSA (Ours)</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>24.17</td><td>42.96</td><td><u>23.56</u></td><td>42.13</td><td><strong>16.77</strong></td><td><strong>38.25</strong></td></tr>
-              <tr class="ours"><td>SignGPT (Ours)</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>23.58</td><td>41.72</td><td>22.95</td><td>41.28</td><td><u>16.42</u></td><td><u>37.69</u></td></tr>
+              <tr><td>MotionGPT<sup>*</sup></td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>11.53</td><td>27.14</td><td>10.98</td><td>27.05</td><td>8.72</td><td>28.61</td></tr>
+              <tr><td>SLTCC</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>11.8</td><td>31.1</td></tr>
+              <tr><td>SLT</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>20.69</td><td>45.54</td><td>20.17</td><td><u>45.34</u></td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>CSGCR</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>15.08</td><td>38.96</td><td>15.18</td><td>38.85</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>Uni-Sign</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>&#10003;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>14.9</td><td>36.0</td></tr>
+              <tr><td>SignLLM</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td><strong>25.25</strong></td><td><u>47.23</u></td><td>23.40</td><td>44.49</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>MixSignGraph</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&#10003;</td><td>24.87</td><td><strong>51.71</strong></td><td><strong>24.02</strong></td><td><strong>51.14</strong></td><td>10.41</td><td>28.01</td></tr>
+              <tr class="ours"><td>SignGPT+TSA (Ours)</td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>24.17</td><td>42.96</td><td><u>23.56</u></td><td>42.13</td><td><strong>16.77</strong></td><td><strong>38.25</strong></td></tr>
+              <tr class="ours"><td>SignGPT (Ours)</td><td>&#10003;</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>23.58</td><td>41.72</td><td>22.95</td><td>41.28</td><td><u>16.42</u></td><td><u>37.69</u></td></tr>
             </tbody>
           </table></div>
           <p class="table-note">We report BLEU-4 (B4) and ROUGE-L (R). Bi-T indicates support for both sign-to-text translation and text-to-sign generation within one dataset-specific model. MotionGPT<sup>*</sup> results are reproduced using our matched sign-language adaptation; all other baseline values are transcribed from the source studies cited for the corresponding results.</p>
@@ -296,19 +784,19 @@ body{margin:0;background:#f7faf9;color:#102326}
     </section>
 
     <section class="content-section" id="study">
-      <div class="content-heading"><span class="content-kicker">Exploratory User Study</span><h2>How Deaf ASL signers rated one-turn responses</h2><p>We separately evaluate whether each response plausibly answers the signed question and whether its frame-to-frame motion is smooth.</p></div>
-      <div class="study-highlight">
+      <div class="content-heading reveal"><span class="content-kicker">Exploratory User Study</span><h2>How Deaf ASL signers rated one-turn responses</h2><p>We separately evaluate whether each response plausibly answers the signed question and whether its frame-to-frame motion is smooth.</p></div>
+      <div class="study-highlight reveal">
         <div class="study-stats">
-          <div class="stat"><strong>12</strong><span>Deaf ASL users, ages 20–30</span></div>
-          <div class="stat"><strong>1,000</strong><span>How2Sign question samples</span></div>
-          <div class="stat"><strong>3</strong><span>Different raters per sample</span></div>
-          <div class="stat"><strong>12,000</strong><span>Total scalar ratings</span></div>
+          <div class="stat"><strong data-count-to="12">12</strong><span>Deaf ASL users, ages 20&ndash;30</span></div>
+          <div class="stat"><strong data-count-to="1000">1,000</strong><span>How2Sign question samples</span></div>
+          <div class="stat"><strong data-count-to="3">3</strong><span>Different raters per sample</span></div>
+          <div class="stat"><strong data-count-to="12000">12,000</strong><span>Total scalar ratings</span></div>
         </div>
         <article class="result-card">
           <h3>Table 4. End-to-end response relevance and exploratory subjective ratings for the single-turn ASL response pipeline</h3>
           <p>System labels were concealed and response order was randomized. Each output was rated independently on response appropriateness and motion smoothness.</p>
           <div class="table-scroll"><table class="result-table compact" aria-label="End-to-end response relevance and user study ratings">
-            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Response relevance<br>LLM-AR (%) ↑</th><th colspan="2">Subjective pilot · 1–5</th></tr><tr><th>Response appropriateness ↑</th><th>Motion smoothness ↑</th></tr></thead>
+            <thead><tr><th rowspan="2">Method</th><th rowspan="2">Response relevance<br>LLM-AR (%) &uarr;</th><th colspan="2">Subjective pilot &middot; 1&ndash;5</th></tr><tr><th>Response appropriateness &uarr;</th><th>Motion smoothness &uarr;</th></tr></thead>
             <tbody><tr><td>MotionGPT<sup>*</sup></td><td>15.7</td><td>2.71</td><td>1.26</td></tr><tr class="ours"><td>SignGPT (Ours)</td><td><strong>52.2</strong></td><td><strong>3.67</strong></td><td><strong>4.35</strong></td></tr></tbody>
           </table></div>
           <p class="table-note">LLM-AR is the percentage of 1,000 outputs judged relevant by GPT-4o after shared frozen SLT back-translation. Each subjective mean summarizes 1,000 three-rater sample averages (3,000 raw ratings per system and item).</p>
@@ -317,14 +805,14 @@ body{margin:0;background:#f7faf9;color:#102326}
       </div>
 
       <div class="survey-grid">
-        <article class="survey-card"><h3>Participants and allocation</h3><p>Participants reported at least 10 years of ASL use and completed the remote study during a one-month window. Each participant received 250 samples. Every selected question was assigned to exactly three different participants, yielding 3,000 participant-sample assignments.</p><h3>Participant-facing instructions</h3><blockquote class="study-quote">View the signed question (together with its corresponding translation) and two rendered signed responses, then rate each response separately. For response appropriateness, focus on whether the response plausibly answers the question and ignore rendering artifacts. For motion smoothness, focus only on temporal continuity and ignore semantic correctness.</blockquote></article>
-        <article class="survey-card"><h3>Item-level rating questions</h3><p>No preference question was used; both responses were rated independently on both items.</p><div class="scale-list"><div class="scale-item"><strong>Response appropriateness</strong><span>1: no recognizable relation · 2: mostly unrelated · 3: partially related or ambiguous · 4: clearly related and mostly answers · 5: clearly and properly responds.</span></div><div class="scale-item"><strong>Motion smoothness</strong><span>1: severe jitter or broken motion · 2: frequent jitter or disrupted transitions · 3: some noticeable jitter but generally continuous · 4: mostly smooth with minor artifacts · 5: coherent with no perceptible jitter.</span></div></div><p>Each participant completed 250 trials, covering 500 response outputs and 1,000 scalar ratings.</p></article>
+        <article class="survey-card reveal" style="--reveal-delay:0ms"><h3>Participants and allocation</h3><p>Participants reported at least 10 years of ASL use and completed the remote study during a one-month window. Each participant received 250 samples. Every selected question was assigned to exactly three different participants, yielding 3,000 participant-sample assignments.</p><h3>Participant-facing instructions</h3><blockquote class="study-quote">View the signed question (together with its corresponding translation) and two rendered signed responses, then rate each response separately. For response appropriateness, focus on whether the response plausibly answers the question and ignore rendering artifacts. For motion smoothness, focus only on temporal continuity and ignore semantic correctness.</blockquote></article>
+        <article class="survey-card reveal" style="--reveal-delay:90ms"><h3>Item-level rating questions</h3><p>No preference question was used; both responses were rated independently on both items.</p><div class="scale-list"><div class="scale-item"><strong>Response appropriateness</strong><span>1: no recognizable relation &middot; 2: mostly unrelated &middot; 3: partially related or ambiguous &middot; 4: clearly related and mostly answers &middot; 5: clearly and properly responds.</span></div><div class="scale-item"><strong>Motion smoothness</strong><span>1: severe jitter or broken motion &middot; 2: frequent jitter or disrupted transitions &middot; 3: some noticeable jitter but generally continuous &middot; 4: mostly smooth with minor artifacts &middot; 5: coherent with no perceptible jitter.</span></div></div><p>Each participant completed 250 trials, covering 500 response outputs and 1,000 scalar ratings.</p></article>
       </div>
     </section>
 
     <section class="demo-section" id="slg">
-      <div class="section-heading"><div class="section-index">01</div><div><h2>Sign Language Generation</h2><p>Given one shared prompt, compare the ground-truth sign, MotionGPT<sup>*</sup> output, and SignGPT output. Facial parameters are also included in the visualization. Videos use a common frame clock; a shorter sequence holds on its final frame until the longest sequence finishes.<span class="model-note"><sup>*</sup> Adapted model.</span></p></div></div>
-      <div class="demo-panel">
+      <div class="section-heading reveal"><div class="section-index">01</div><div><h2>Sign Language Generation</h2><p>Given one shared prompt, compare the ground-truth sign, MotionGPT<sup>*</sup> output, and SignGPT output. Facial parameters are also included in the visualization. Videos use a common frame clock; a shorter sequence holds on its final frame until the longest sequence finishes.<span class="model-note"><sup>*</sup> Adapted model.</span></p></div></div>
+      <div class="demo-panel reveal" id="slg-panel">
         <div class="panel-top"><div class="sample-tabs" id="slg-tabs" role="tablist" aria-label="SLG cases"></div></div>
         <div class="prompt"><span class="prompt-label">Prompt text</span><span id="slg-prompt"></span></div>
         <div class="video-grid" id="slg-videos">
@@ -332,13 +820,13 @@ body{margin:0;background:#f7faf9;color:#102326}
           <article class="media-card"><div class="media-title"><span>MotionGPT<sup>*</sup></span></div><video muted playsinline preload="metadata" data-method="base" aria-label="MotionGPT adapted-model sign"></video><span class="hold-flag">Last frame held</span></article>
           <article class="media-card ours"><div class="media-title"><span>SignGPT</span><small>Ours</small></div><video muted playsinline preload="metadata" data-method="signgpt" aria-label="SignGPT sign"></video><span class="hold-flag">Last frame held</span></article>
         </div>
-        <div class="transport"><button class="control primary" id="slg-play" type="button">▶ Play aligned</button><button class="control" id="slg-reset" type="button">↺ Reset</button><button class="control" id="slg-prev" type="button" aria-label="Previous frame">−1 frame</button><button class="control" id="slg-next" type="button" aria-label="Next frame">+1 frame</button><input class="timeline" id="slg-seek" type="range" min="0" max="1" value="0" step="1" aria-label="SLG aligned frame"><output class="frame-readout" id="slg-time">0 / 0 frames</output></div>
+        <div class="transport"><button class="control primary" id="slg-play" type="button">&#9654; Play aligned</button><button class="control" id="slg-reset" type="button">&#8634; Reset</button><button class="control" id="slg-prev" type="button" aria-label="Previous frame">&minus;1 frame</button><button class="control" id="slg-next" type="button" aria-label="Next frame">+1 frame</button><input class="timeline" id="slg-seek" type="range" min="0" max="1" value="0" step="1" aria-label="SLG aligned frame"><output class="frame-readout" id="slg-time">0 / 0 frames</output></div>
       </div>
     </section>
 
     <section class="demo-section" id="slt">
-      <div class="section-heading"><div class="section-index">02</div><div><h2>Sign Language Translation</h2><p>One sign input is translated by three targets. Meaning-preserving words and paraphrases are shown in green; only meaning-changing errors are highlighted in red.</p></div></div>
-      <div class="demo-panel">
+      <div class="section-heading reveal"><div class="section-index">02</div><div><h2>Sign Language Translation</h2><p>One sign input is translated by three targets. Meaning-preserving words and paraphrases are shown in green; only meaning-changing errors are highlighted in red.</p></div></div>
+      <div class="demo-panel reveal" id="slt-panel">
         <div class="panel-top"><div class="sample-tabs" id="slt-tabs" role="tablist" aria-label="SLT cases"></div><div class="legend"><span><i class="green"></i>Semantically consistent</span><span><i class="red"></i>Meaning-changing error</span></div></div>
         <div class="slt-layout">
           <article class="motion-view"><div class="media-title"><span>Sign motion</span><small>Input</small></div><video id="slt-motion" muted playsinline loop controls preload="metadata" aria-label="Sign input"></video></article>
@@ -352,31 +840,59 @@ body{margin:0;background:#f7faf9;color:#102326}
     </section>
 
     <section class="demo-section" id="slc">
-      <div class="section-heading"><div class="section-index">03</div><div><h2>Sign Language Conversation</h2><p>The same question sign branches into two pipelines: sign-to-text question understanding, LLaMA response generation, and text-to-sign answer synthesis. The animation reveals each stage in order.</p></div></div>
-      <div class="demo-panel">
-        <div class="panel-top"><div class="sample-tabs" id="slc-tabs" role="tablist" aria-label="Conversation cases"></div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="control primary" id="slc-run" type="button">▶ Run pipeline</button><button class="control" id="slc-reset" type="button">Reset</button><span class="pipeline-status" id="slc-status">Ready</span></div></div>
+      <div class="section-heading reveal"><div class="section-index">03</div><div><h2>Sign Language Conversation</h2><p>The same question sign branches into two pipelines: sign-to-text question understanding, LLaMA response generation, and text-to-sign answer synthesis. The animation reveals each stage in order.</p></div></div>
+      <div class="demo-panel reveal" id="slc-panel">
+        <div class="panel-top"><div class="sample-tabs" id="slc-tabs" role="tablist" aria-label="Conversation cases"></div><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="control primary" id="slc-run" type="button">&#9654; Run pipeline</button><button class="control" id="slc-reset" type="button">Reset</button><span class="pipeline-status" id="slc-status">Ready</span></div></div>
         <div class="pipeline-wrap" id="slc-pipeline">
-          <div class="gt-source"><div class="pipeline-motion"><video id="slc-input-motion" muted playsinline loop preload="metadata" aria-label="Shared question sign"></video></div><div class="source-copy"><h3>Shared input · Question sign</h3><p id="slc-gt-question"></p></div></div>
+          <div class="gt-source"><div class="pipeline-motion"><video id="slc-input-motion" muted playsinline loop preload="metadata" aria-label="Shared question sign"></video></div><div class="source-copy"><h3>Shared input &middot; Question sign</h3><p id="slc-gt-question"></p></div></div>
           <div class="branch" aria-hidden="true"></div>
           <div class="pipeline-lanes">
             <article class="lane"><div class="lane-head"><span>MotionGPT<sup>*</sup></span></div><div class="pipeline-steps">
-              <div class="pipe-step" data-stage="1"><span class="step-kicker">Step 1 · Sign → Text</span><h4>Recognized question</h4><p data-slc="base-q"></p></div>
-              <div class="pipe-step" data-stage="2"><span class="step-kicker">Step 2 · LLaMA</span><h4>Generated answer</h4><p data-slc="base-a"></p></div>
-              <div class="pipe-step" data-stage="3"><span class="step-kicker">Step 3 · Text → Sign</span><h4>Back translation</h4><p data-slc="base-bt"></p><div class="mini-motion"><video muted playsinline loop preload="metadata" data-slc-video="base" aria-label="MotionGPT adapted-model answer sign"></video></div><button class="expand-video" type="button" data-expand-video="base">⤢ Enlarge video</button></div>
+              <div class="pipe-step" data-stage="1"><span class="step-kicker">Step 1 &middot; Sign &rarr; Text</span><h4>Recognized question</h4><p data-slc="base-q"></p></div>
+              <div class="pipe-step" data-stage="2"><span class="step-kicker">Step 2 &middot; LLaMA</span><h4>Generated answer</h4><p data-slc="base-a"></p></div>
+              <div class="pipe-step" data-stage="3"><span class="step-kicker">Step 3 &middot; Text &rarr; Sign</span><h4>Back translation</h4><p data-slc="base-bt"></p><div class="mini-motion"><video muted playsinline loop preload="metadata" data-slc-video="base" aria-label="MotionGPT adapted-model answer sign"></video></div><button class="expand-video" type="button" data-expand-video="base">&#x2922; Enlarge video</button></div>
             </div></article>
             <article class="lane ours"><div class="lane-head"><span>SignGPT</span><small>Ours</small></div><div class="pipeline-steps">
-              <div class="pipe-step" data-stage="1"><span class="step-kicker">Step 1 · Sign → Text</span><h4>Recognized question</h4><p data-slc="signgpt-q"></p></div>
-              <div class="pipe-step" data-stage="2"><span class="step-kicker">Step 2 · LLaMA</span><h4>Generated answer</h4><p data-slc="signgpt-a"></p></div>
-              <div class="pipe-step" data-stage="3"><span class="step-kicker">Step 3 · Text → Sign</span><h4>Back translation</h4><p data-slc="signgpt-bt"></p><div class="mini-motion"><video muted playsinline loop preload="metadata" data-slc-video="signgpt" aria-label="SignGPT answer sign"></video></div><button class="expand-video" type="button" data-expand-video="signgpt">⤢ Enlarge video</button></div>
+              <div class="pipe-step" data-stage="1"><span class="step-kicker">Step 1 &middot; Sign &rarr; Text</span><h4>Recognized question</h4><p data-slc="signgpt-q"></p></div>
+              <div class="pipe-step" data-stage="2"><span class="step-kicker">Step 2 &middot; LLaMA</span><h4>Generated answer</h4><p data-slc="signgpt-a"></p></div>
+              <div class="pipe-step" data-stage="3"><span class="step-kicker">Step 3 &middot; Text &rarr; Sign</span><h4>Back translation</h4><p data-slc="signgpt-bt"></p><div class="mini-motion"><video muted playsinline loop preload="metadata" data-slc-video="signgpt" aria-label="SignGPT answer sign"></video></div><button class="expand-video" type="button" data-expand-video="signgpt">&#x2922; Enlarge video</button></div>
             </div></article>
           </div>
         </div>
-        <dialog class="video-dialog" id="slc-video-dialog"><div class="dialog-head"><span id="slc-dialog-title">Step 3 · Generated sign</span><button class="dialog-close" id="slc-dialog-close" type="button" aria-label="Close enlarged video">×</button></div><video id="slc-dialog-video" muted playsinline loop controls preload="metadata"></video></dialog>
+        <dialog class="video-dialog" id="slc-video-dialog"><div class="dialog-head"><span id="slc-dialog-title">Step 3 &middot; Generated sign</span><button class="dialog-close" id="slc-dialog-close" type="button" aria-label="Close enlarged video">&times;</button></div><video id="slc-dialog-video" muted playsinline loop controls preload="metadata"></video></dialog>
       </div>
     </section>
 
+    <section class="content-section" id="citation">
+      <div class="content-heading reveal"><span class="content-kicker">Citation</span><h2>BibTeX</h2><p>If you find SignGPT useful in your research, please consider citing our paper.</p></div>
+      <div class="citation-card reveal">
+        <div class="citation-top">
+          <p><strong>arXiv:2609.21709</strong> &middot; Ronghui Li*, Jun Dong*, et al. (2026)</p>
+          <button class="copy-bib-btn" id="copy-bib-btn" type="button">Copy BibTeX</button>
+        </div>
+        <pre class="bib-pre" id="bib-code">@article{li2026signgpt,
+  title={SignGPT: Toward LLM-Mediated Sign Language Interaction through Gloss-Free Translation and Generation},
+  author={Li, Ronghui and Dong, Jun and Hu, Zhongyuan and Xu, Zunnan and Zhou, Jun and Chen, Liyuan and Liu, Shuoling and Yan, Jiangpeng and Guo, Jie and Li, Xiu and Bao, Linchao},
+  journal={arXiv preprint arXiv:2609.21709},
+  year={2026}
+}</pre>
+      </div>
+    </section>
   </div>
-  <footer class="footer">SignGPT · Translation · Generation · Sign language interaction</footer>
+
+  <dialog class="figure-dialog" id="figure-dialog">
+    <div class="dialog-head"><span id="figure-dialog-title">Figure</span><button class="dialog-close" id="figure-dialog-close" type="button" aria-label="Close enlarged figure">&times;</button></div>
+    <img id="figure-dialog-img" src="" alt="">
+  </dialog>
+
+  <footer class="footer">
+    <div>
+      <strong>SignGPT</strong> &middot;
+      <a href="https://arxiv.org/abs/2609.21709" target="_blank" rel="noopener noreferrer">arXiv:2609.21709</a> &middot;
+      <a href="https://github.com/JunDong-dev/SignGPT" target="_blank" rel="noopener noreferrer">GitHub Code</a> &middot;
+      <a href="https://jundong-dev.github.io/" target="_blank" rel="noopener noreferrer">Jun Dong&rsquo;s Homepage</a>
+    </div>
+  </footer>
 </main>
 
 <script>
@@ -400,6 +916,194 @@ const SLC_DATA=[
 ];
 
 (function initProjectPage(){
+  const prefersReduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const site=document.getElementById('signgpt-site');
+  const siteNav=document.getElementById('site-nav');
+  const progressBar=document.getElementById('scroll-progress');
+  const navLinks=[...document.querySelectorAll('#signgpt-site .nav-links a')];
+  const navSections=navLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  /* ---- Reading Progress Bar, Navbar Elevation & Scroll Spy ---- */
+  let scrollTicking=false;
+  const revealEls=[...document.querySelectorAll('#signgpt-site .reveal')];
+  const revealVisibleNow=()=>{
+    const vh=window.innerHeight||document.documentElement.clientHeight;
+    revealEls.forEach(el=>{
+      if(el.classList.contains('is-visible'))return;
+      if(el.getBoundingClientRect().top<vh*0.95)el.classList.add('is-visible');
+    });
+  };
+  const updateScrollUI=()=>{
+    scrollTicking=false;
+    revealVisibleNow();
+    const scrollTop=window.scrollY||document.documentElement.scrollTop;
+    const maxScroll=Math.max(document.documentElement.scrollHeight-window.innerHeight,1);
+    const ratio=Math.min(Math.max(scrollTop/maxScroll,0),1);
+    if(progressBar)progressBar.style.transform=`scaleX(${ratio.toFixed(4)})`;
+    if(siteNav)siteNav.classList.toggle('is-scrolled',scrollTop>18);
+    if(!navSections.length)return;
+    const atBottom=window.innerHeight+scrollTop>=document.documentElement.scrollHeight-40;
+    let activeId='#'+navSections[0].id;
+    if(atBottom){
+      activeId='#'+navSections[navSections.length-1].id;
+    }else{
+      const probeY=180;
+      for(const sec of navSections){
+        if(sec.getBoundingClientRect().top<=probeY)activeId='#'+sec.id;
+      }
+    }
+    navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===activeId));
+  };
+  window.addEventListener('scroll',()=>{if(!scrollTicking){scrollTicking=true;requestAnimationFrame(updateScrollUI)}},{passive:true});
+
+  if('IntersectionObserver' in window&&!prefersReduced){
+    const revealObs=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.06,rootMargin:'0px 0px -24px 0px'});
+    revealEls.forEach(el=>revealObs.observe(el));
+    revealVisibleNow();
+  }else{
+    revealEls.forEach(el=>el.classList.add('is-visible'));
+  }
+  updateScrollUI();
+
+  /* ---- Animated KPI Count-Up in User Study ---- */
+  const statNums=[...document.querySelectorAll('#signgpt-site [data-count-to]')];
+  if(statNums.length&&!prefersReduced&&'IntersectionObserver' in window){
+    const countObs=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        const el=entry.target;
+        countObs.unobserve(el);
+        const target=Number(el.dataset.countTo||0);
+        const start=performance.now();
+        const dur=920;
+        const step=now=>{
+          const t=Math.min((now-start)/dur,1);
+          const eased=1-Math.pow(1-t,3);
+          el.textContent=Math.round(target*eased).toLocaleString('en-US');
+          if(t<1)requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    },{threshold:0.35});
+    statNums.forEach(el=>countObs.observe(el));
+  }
+
+  /* ---- Subtle Interactive Constellation Particle Canvas in Hero ---- */
+  const heroEl=document.getElementById('top');
+  const heroCanvas=document.getElementById('hero-canvas');
+  const hCtx=heroCanvas?heroCanvas.getContext('2d'):null;
+  if(heroEl&&heroCanvas&&hCtx&&!prefersReduced){
+    let hW=0,hH=0,hDpr=1,mx=-999,my=-999;
+    const nodeColors=['rgba(8,127,114,0.42)','rgba(37,99,235,0.38)','rgba(194,130,10,0.40)'];
+    const nodes=Array.from({length:34},(_,i)=>({
+      x:Math.random(),y:Math.random(),
+      vx:(Math.random()-0.5)*0.00038,vy:(Math.random()-0.5)*0.00038,
+      r:1.7+Math.random()*2.1,color:nodeColors[i%nodeColors.length]
+    }));
+    const resizeHeroCanvas=()=>{
+      hDpr=Math.min(window.devicePixelRatio||1,2);
+      hW=heroEl.clientWidth||window.innerWidth;
+      hH=heroEl.clientHeight||540;
+      heroCanvas.width=Math.max(1,Math.floor(hW*hDpr));
+      heroCanvas.height=Math.max(1,Math.floor(hH*hDpr));
+      hCtx.setTransform(hDpr,0,0,hDpr,0,0);
+    };
+    resizeHeroCanvas();
+    window.addEventListener('resize',resizeHeroCanvas);
+    heroEl.addEventListener('pointermove',e=>{
+      const r=heroEl.getBoundingClientRect();
+      mx=e.clientX-r.left;my=e.clientY-r.top;
+    });
+    heroEl.addEventListener('pointerleave',()=>{mx=-999;my=-999});
+    const stepHeroCanvas=()=>{
+      requestAnimationFrame(stepHeroCanvas);
+      if(document.hidden||window.scrollY>hH+80)return;
+      hCtx.clearRect(0,0,hW,hH);
+      for(let i=0;i<nodes.length;i++){
+        const n=nodes[i];
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<0||n.x>1)n.vx*=-1;
+        if(n.y<0||n.y>1)n.vy*=-1;
+        const px=n.x*hW,py=n.y*hH;
+        for(let j=i+1;j<nodes.length;j++){
+          const m=nodes[j];
+          const dx=px-m.x*hW,dy=py-m.y*hH;
+          const dist=Math.hypot(dx,dy);
+          if(dist<138){
+            hCtx.strokeStyle=`rgba(8,127,114,${((1-dist/138)*0.11).toFixed(3)})`;
+            hCtx.lineWidth=1;
+            hCtx.beginPath();hCtx.moveTo(px,py);hCtx.lineTo(m.x*hW,m.y*hH);hCtx.stroke();
+          }
+        }
+        if(mx>-100){
+          const md=Math.hypot(px-mx,py-my);
+          if(md<165){
+            hCtx.strokeStyle=`rgba(37,99,235,${((1-md/165)*0.18).toFixed(3)})`;
+            hCtx.lineWidth=1.1;
+            hCtx.beginPath();hCtx.moveTo(px,py);hCtx.lineTo(mx,my);hCtx.stroke();
+          }
+        }
+        hCtx.fillStyle=n.color;
+        hCtx.beginPath();hCtx.arc(px,py,n.r,0,Math.PI*2);hCtx.fill();
+      }
+    };
+    requestAnimationFrame(stepHeroCanvas);
+  }
+
+  /* ---- Click-to-Enlarge Figures Dialog ---- */
+  const figDialog=document.getElementById('figure-dialog');
+  const figDialogImg=document.getElementById('figure-dialog-img');
+  const figDialogTitle=document.getElementById('figure-dialog-title');
+  const figDialogClose=document.getElementById('figure-dialog-close');
+  const openFigureDialog=wrap=>{
+    const img=wrap.querySelector('img');
+    if(!img||!figDialog)return;
+    figDialogImg.src=img.currentSrc||img.src;
+    figDialogImg.alt=img.alt||'';
+    figDialogTitle.textContent=wrap.dataset.zoomTitle||'Figure';
+    figDialog.showModal();
+  };
+  document.querySelectorAll('#signgpt-site .zoomable-img-wrap').forEach(wrap=>{
+    wrap.addEventListener('click',()=>openFigureDialog(wrap));
+    wrap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFigureDialog(wrap)}});
+  });
+  if(figDialog&&figDialogClose){
+    figDialogClose.addEventListener('click',()=>figDialog.close());
+    figDialog.addEventListener('click',e=>{if(e.target===figDialog)figDialog.close()});
+  }
+
+  /* ---- BibTeX One-Click Copy ---- */
+  const copyBibBtn=document.getElementById('copy-bib-btn');
+  const bibCode=document.getElementById('bib-code');
+  if(copyBibBtn&&bibCode){
+    copyBibBtn.addEventListener('click',async()=>{
+      const text=bibCode.textContent.trim();
+      try{
+        await navigator.clipboard.writeText(text);
+      }catch(_){
+        const ta=document.createElement('textarea');
+        ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+      }
+      copyBibBtn.textContent='Copied ✓';
+      copyBibBtn.classList.add('is-copied');
+      setTimeout(()=>{copyBibBtn.textContent='Copy BibTeX';copyBibBtn.classList.remove('is-copied')},1800);
+    });
+  }
+
+  /* ---- Interactive SLG / SLT / SLC Demos ---- */
+  const flashPanel=panel=>{
+    if(!panel||prefersReduced)return;
+    panel.classList.remove('is-switching');
+    void panel.offsetWidth;
+    panel.classList.add('is-switching');
+  };
   const setVideo=(video,path)=>{video.pause();video.removeAttribute('src');video.removeAttribute('poster');video.src=path;video.load()};
   const buildTabs=(container,data,onSelect)=>{data.forEach((item,index)=>{const button=document.createElement('button');button.type='button';button.className='sample-tab';button.textContent=item.name;button.setAttribute('role','tab');button.setAttribute('aria-selected',index===0?'true':'false');button.addEventListener('click',()=>{[...container.children].forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',i===index?'true':'false')});onSelect(index)});if(index===0)button.classList.add('active');container.appendChild(button)})};
 
@@ -419,8 +1123,9 @@ const SLC_DATA=[
   }
 
   const slgVideos=[...document.querySelectorAll('#slg-videos video')];
+  const slgPanel=document.getElementById('slg-panel');
   const slgPlayer=new FrameAlignedPlayer(slgVideos,document.getElementById('slg-seek'),document.getElementById('slg-time'),document.getElementById('slg-play'));
-  const loadSLG=index=>{const item=SLG_DATA[index];document.getElementById('slg-prompt').textContent=item.prompt;slgPlayer.load(item)};
+  const loadSLG=index=>{const item=SLG_DATA[index];document.getElementById('slg-prompt').textContent=item.prompt;slgPlayer.load(item);flashPanel(slgPanel)};
   buildTabs(document.getElementById('slg-tabs'),SLG_DATA,loadSLG);
   document.getElementById('slg-play').addEventListener('click',()=>slgPlayer.play());
   document.getElementById('slg-reset').addEventListener('click',()=>slgPlayer.seekTo(0));
@@ -433,16 +1138,17 @@ const SLC_DATA=[
   const normalize=token=>token.toLocaleLowerCase().replace(/[“”‘’]/g,'');
   const isPunctuation=token=>/^[^\p{L}\p{N}]+$/u.test(token);
   const renderText=(element,text,errorTokens=[])=>{element.replaceChildren();const tokens=tokenize(text),errors=new Set(errorTokens.map(normalize));tokens.forEach((token,index)=>{if(index&&!isPunctuation(token))element.append(' ');const span=document.createElement('span');span.className='token '+(!isPunctuation(token)&&errors.has(normalize(token))?'wrong':'correct');span.textContent=token;element.appendChild(span)})};
-  const loadSLT=index=>{const item=SLT_DATA[index];setVideo(document.getElementById('slt-motion'),item.motion);renderText(document.getElementById('slt-gt'),item.texts.gt);renderText(document.getElementById('slt-base'),item.texts.base,item.errors.base);renderText(document.getElementById('slt-signgpt'),item.texts.signgpt,item.errors.signgpt)};
+  const sltPanel=document.getElementById('slt-panel');
+  const loadSLT=index=>{const item=SLT_DATA[index];setVideo(document.getElementById('slt-motion'),item.motion);renderText(document.getElementById('slt-gt'),item.texts.gt);renderText(document.getElementById('slt-base'),item.texts.base,item.errors.base);renderText(document.getElementById('slt-signgpt'),item.texts.signgpt,item.errors.signgpt);flashPanel(sltPanel)};
   buildTabs(document.getElementById('slt-tabs'),SLT_DATA,loadSLT);loadSLT(0);
 
-  const pipeline=document.getElementById('slc-pipeline'),pipelineStatus=document.getElementById('slc-status');
+  const pipeline=document.getElementById('slc-pipeline'),pipelineStatus=document.getElementById('slc-status'),slcPanel=document.getElementById('slc-panel');
   let pipelineTimers=[];let currentConversation=0;
   const clearPipelineTimers=()=>{pipelineTimers.forEach(clearTimeout);pipelineTimers=[]};
   const resetPipeline=()=>{clearPipelineTimers();pipeline.classList.remove('stage-1','stage-2','stage-3');pipelineStatus.textContent='Ready';[document.getElementById('slc-input-motion'),...document.querySelectorAll('[data-slc-video]')].forEach(video=>{video.pause();try{video.currentTime=0}catch(error){}})};
-  const loadSLC=index=>{currentConversation=index;resetPipeline();const item=SLC_DATA[index];document.getElementById('slc-gt-question').textContent=item.gtQuestion;document.querySelector('[data-slc="base-q"]').textContent=item.base.question;document.querySelector('[data-slc="base-a"]').textContent=item.base.answer;document.querySelector('[data-slc="base-bt"]').textContent=item.base.backTranslation;document.querySelector('[data-slc="signgpt-q"]').textContent=item.signgpt.question;document.querySelector('[data-slc="signgpt-a"]').textContent=item.signgpt.answer;document.querySelector('[data-slc="signgpt-bt"]').textContent=item.signgpt.backTranslation;setVideo(document.getElementById('slc-input-motion'),item.inputMotion);setVideo(document.querySelector('[data-slc-video="base"]'),item.base.outputMotion);setVideo(document.querySelector('[data-slc-video="signgpt"]'),item.signgpt.outputMotion)};
+  const loadSLC=index=>{currentConversation=index;resetPipeline();const item=SLC_DATA[index];document.getElementById('slc-gt-question').textContent=item.gtQuestion;document.querySelector('[data-slc="base-q"]').textContent=item.base.question;document.querySelector('[data-slc="base-a"]').textContent=item.base.answer;document.querySelector('[data-slc="base-bt"]').textContent=item.base.backTranslation;document.querySelector('[data-slc="signgpt-q"]').textContent=item.signgpt.question;document.querySelector('[data-slc="signgpt-a"]').textContent=item.signgpt.answer;document.querySelector('[data-slc="signgpt-bt"]').textContent=item.signgpt.backTranslation;setVideo(document.getElementById('slc-input-motion'),item.inputMotion);setVideo(document.querySelector('[data-slc-video="base"]'),item.base.outputMotion);setVideo(document.querySelector('[data-slc-video="signgpt"]'),item.signgpt.outputMotion);flashPanel(slcPanel)};
   const showPipelineStage=stage=>{pipeline.classList.remove('stage-1','stage-2','stage-3');pipeline.classList.add(`stage-${stage}`);const labels={1:'Step 1 · translating the shared sign',2:'Step 2 · LLaMA generating responses',3:'Step 3 · synthesizing answer signs'};pipelineStatus.textContent=labels[stage];if(stage===1)document.getElementById('slc-input-motion').play().catch(()=>{});if(stage===3){document.querySelectorAll('[data-slc-video]').forEach(video=>video.play().catch(()=>{}));pipelineStatus.textContent='Pipeline complete'}};
-  const runPipeline=()=>{resetPipeline();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced){showPipelineStage(3);return}pipelineTimers.push(setTimeout(()=>showPipelineStage(1),120),setTimeout(()=>showPipelineStage(2),2400),setTimeout(()=>showPipelineStage(3),5200))};
+  const runPipeline=()=>{resetPipeline();if(prefersReduced){showPipelineStage(3);return}pipelineTimers.push(setTimeout(()=>showPipelineStage(1),120),setTimeout(()=>showPipelineStage(2),2400),setTimeout(()=>showPipelineStage(3),5200))};
   buildTabs(document.getElementById('slc-tabs'),SLC_DATA,loadSLC);
   document.getElementById('slc-run').addEventListener('click',runPipeline);document.getElementById('slc-reset').addEventListener('click',resetPipeline);loadSLC(currentConversation);
 
@@ -453,11 +1159,11 @@ const SLC_DATA=[
   videoDialog.addEventListener('click',event=>{if(event.target===videoDialog)closeVideoDialog()});
   videoDialog.addEventListener('close',()=>{dialogVideo.pause();dialogVideo.removeAttribute('src');dialogVideo.load()});
 
-  /* Cursor-following highlight for task links and interactive controls. */
-  const site=document.getElementById('signgpt-site');
-  const hoverTargetSelector='.task-pills a,.code-coming,.control,.sample-tab';
+  /* Cursor-following spotlight highlight */
+  const hoverTargetSelector='.resource-btn,.task-pills a,.control,.sample-tab,.copy-bib-btn';
   site.addEventListener('pointermove',event=>{const target=event.target.closest(hoverTargetSelector);if(!target||!site.contains(target))return;const rect=target.getBoundingClientRect();target.style.setProperty('--mouse-x',`${event.clientX-rect.left}px`);target.style.setProperty('--mouse-y',`${event.clientY-rect.top}px`)});
   site.addEventListener('pointerout',event=>{const target=event.target.closest(hoverTargetSelector);if(!target||target.contains(event.relatedTarget))return;target.style.removeProperty('--mouse-x');target.style.removeProperty('--mouse-y')});
 })();
 </script>
+</body>
 </html>
