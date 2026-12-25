@@ -64,77 +64,76 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
   box-shadow:inset 0 0 0 1px rgba(8,127,114,.18);
 }
 
-/* Luminous Animated Hero */
+/* Minimalist Luminous Hero */
 #signgpt-site .hero{
   position:relative;overflow:hidden;
-  padding:74px 24px 70px;
+  padding:64px 24px 66px;
   background:
-    radial-gradient(ellipse 68% 58% at 15% 18%,rgba(15,157,141,.13),transparent 64%),
-    radial-gradient(ellipse 60% 52% at 86% 16%,rgba(37,99,235,.11),transparent 62%),
-    radial-gradient(ellipse 52% 48% at 54% 96%,rgba(245,185,66,.12),transparent 66%),
-    linear-gradient(155deg,#eaf8f4 0%,#f9fcfb 48%,#eff5ff 100%);
+    radial-gradient(ellipse 68% 58% at 15% 18%,rgba(15,157,141,.11),transparent 64%),
+    radial-gradient(ellipse 60% 52% at 86% 16%,rgba(37,99,235,.09),transparent 62%),
+    radial-gradient(ellipse 52% 48% at 54% 96%,rgba(245,185,66,.10),transparent 66%),
+    linear-gradient(155deg,#edf9f6 0%,#fafdfd 50%,#f1f6ff 100%);
   border-bottom:1px solid var(--line);
 }
-#signgpt-site .hero-grid-pattern{
-  position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:radial-gradient(rgba(8,127,114,.13) 1px,transparent 1px);
-  background-size:26px 26px;
-  -webkit-mask-image:radial-gradient(ellipse 84% 80% at 50% 42%,#000 32%,transparent 100%);
-  mask-image:radial-gradient(ellipse 84% 80% at 50% 42%,#000 32%,transparent 100%);
-}
 #signgpt-site .hero-orb{
-  position:absolute;border-radius:50%;filter:blur(44px);pointer-events:none;z-index:0;
+  position:absolute;border-radius:50%;filter:blur(52px);pointer-events:none;z-index:0;
   will-change:transform;
 }
 #signgpt-site .hero-orb-1{
   width:380px;height:380px;left:-90px;top:-80px;
-  background:radial-gradient(circle,rgba(15,157,141,.24),transparent 70%);
+  background:radial-gradient(circle,rgba(15,157,141,.18),transparent 70%);
   animation:orbDriftA 14s ease-in-out infinite alternate;
 }
 #signgpt-site .hero-orb-2{
   width:360px;height:360px;right:-80px;top:-40px;
-  background:radial-gradient(circle,rgba(55,103,176,.22),transparent 70%);
+  background:radial-gradient(circle,rgba(55,103,176,.16),transparent 70%);
   animation:orbDriftB 16s ease-in-out infinite alternate;
 }
 #signgpt-site .hero-orb-3{
   width:300px;height:300px;left:50%;bottom:-130px;margin-left:-150px;
-  background:radial-gradient(circle,rgba(234,179,8,.18),transparent 70%);
+  background:radial-gradient(circle,rgba(234,179,8,.13),transparent 70%);
   animation:orbDriftC 18s ease-in-out infinite alternate;
-}
-#signgpt-site .hero-canvas{
-  position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
 }
 #signgpt-site .hero-inner{position:relative;z-index:2;max-width:1040px;margin:auto;text-align:center}
 
-#signgpt-site .hero-badge-row{
-  display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;
-  margin-bottom:20px;
-  animation:heroFadeUp .65s cubic-bezier(.22,1,.36,1) both;
-}
-#signgpt-site .venue-badge{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:6px 14px;border-radius:99px;
-  background:rgba(255,255,255,.88);border:1px solid rgba(8,127,114,.24);
-  color:var(--brand-dark);font-size:12px;font-weight:800;letter-spacing:.03em;
-  text-decoration:none;
-  box-shadow:0 6px 20px rgba(8,127,114,.09);
-  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
-}
-#signgpt-site .venue-badge:hover{
-  transform:translateY(-2px);border-color:var(--brand);
-  box-shadow:0 10px 24px rgba(8,127,114,.16);
-}
-#signgpt-site .badge-pulse{
-  width:7px;height:7px;border-radius:50%;background:#10b981;
-  box-shadow:0 0 0 0 rgba(16,185,129,.55);
-  animation:badgePulse 2.2s ease-out infinite;
-}
-
 #signgpt-site h1{
-  margin:0 auto 18px;max-width:1020px;
-  font-size:clamp(34px,4.8vw,58px);line-height:1.08;letter-spacing:-.045em;color:#0e2225;
-  animation:heroFadeUp .72s cubic-bezier(.22,1,.36,1) .05s both;
+  margin:0 auto 20px;max-width:1000px;
+  color:#0e2225;
+  animation:heroFadeUp .72s cubic-bezier(.22,1,.36,1) .04s both;
 }
+#signgpt-site .title-brand{
+  display:inline-flex;align-items:baseline;justify-content:center;gap:.03em;
+  margin-bottom:12px;line-height:1.05;
+}
+#signgpt-site .title-sign{
+  font-family:"Snell Roundhand","Brush Script MT","Segoe Script","Palatino Linotype",Georgia,cursive;
+  font-size:clamp(58px,8vw,94px);font-weight:700;letter-spacing:.01em;
+  padding:.08em .14em .18em .18em;margin:-.08em -.08em -.18em -.14em;
+  color:#087f72;
+  background:linear-gradient(118deg,#065c55 0%,#0b9384 36%,#2563eb 74%,#087f72 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 22px rgba(8,127,114,.16));
+  animation:brandShimmer 7s ease-in-out infinite alternate;
+}
+#signgpt-site .title-gpt{
+  font-family:"Didot","Bodoni 72","Palatino Linotype",Georgia,serif;
+  font-style:italic;font-weight:800;
+  font-size:clamp(46px,6.5vw,76px);letter-spacing:.015em;
+  padding:.04em .12em .08em .02em;margin:-.04em -.08em -.08em 0;
+  color:#155e75;
+  background:linear-gradient(122deg,#097d72 0%,#2563eb 54%,#0a8577 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 20px rgba(37,99,235,.15));
+  animation:brandShimmer 7s ease-in-out infinite alternate-reverse;
+}
+#signgpt-site .title-sub{
+  display:block;max-width:940px;margin:0 auto;
+  font-size:clamp(24px,3.25vw,40px);font-weight:780;line-height:1.22;letter-spacing:-.032em;
+  color:#102326;
+}
+@keyframes brandShimmer{0%{background-position:0% 50%}100%{background-position:100% 50%}}
 #signgpt-site h1 .task-word{
   position:relative;isolation:isolate;display:inline-block;letter-spacing:-.035em;
   animation:title-word-reveal .75s ease both;
@@ -626,14 +625,15 @@ body{margin:0;background:#f5faf9;color:#102326;-webkit-font-smoothing:antialiase
   </nav>
 
   <header class="hero" id="top">
-    <div class="hero-grid-pattern" aria-hidden="true"></div>
     <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
     <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
     <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
-    <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
 
     <div class="hero-inner">
-      <h1>SignGPT: Toward LLM-Mediated Sign Language <span class="task-word task-slc-word">Interaction</span> through Gloss-Free <span class="task-word task-slt-word">Translation</span> and <span class="task-word task-slg-word">Generation</span></h1>
+      <h1>
+        <span class="title-brand"><span class="title-sign">Sign</span><span class="title-gpt">GPT</span></span>
+        <span class="title-sub">Toward LLM-Mediated Sign Language <span class="task-word task-slc-word">Interaction</span> through Gloss-Free <span class="task-word task-slt-word">Translation</span> and <span class="task-word task-slg-word">Generation</span></span>
+      </h1>
 
       <div class="authors-block">
         <div class="author-list">
@@ -976,68 +976,6 @@ const SLC_DATA=[
       });
     },{threshold:0.35});
     statNums.forEach(el=>countObs.observe(el));
-  }
-
-  /* ---- Subtle Interactive Constellation Particle Canvas in Hero ---- */
-  const heroEl=document.getElementById('top');
-  const heroCanvas=document.getElementById('hero-canvas');
-  const hCtx=heroCanvas?heroCanvas.getContext('2d'):null;
-  if(heroEl&&heroCanvas&&hCtx&&!prefersReduced){
-    let hW=0,hH=0,hDpr=1,mx=-999,my=-999;
-    const nodeColors=['rgba(8,127,114,0.42)','rgba(37,99,235,0.38)','rgba(194,130,10,0.40)'];
-    const nodes=Array.from({length:34},(_,i)=>({
-      x:Math.random(),y:Math.random(),
-      vx:(Math.random()-0.5)*0.00038,vy:(Math.random()-0.5)*0.00038,
-      r:1.7+Math.random()*2.1,color:nodeColors[i%nodeColors.length]
-    }));
-    const resizeHeroCanvas=()=>{
-      hDpr=Math.min(window.devicePixelRatio||1,2);
-      hW=heroEl.clientWidth||window.innerWidth;
-      hH=heroEl.clientHeight||540;
-      heroCanvas.width=Math.max(1,Math.floor(hW*hDpr));
-      heroCanvas.height=Math.max(1,Math.floor(hH*hDpr));
-      hCtx.setTransform(hDpr,0,0,hDpr,0,0);
-    };
-    resizeHeroCanvas();
-    window.addEventListener('resize',resizeHeroCanvas);
-    heroEl.addEventListener('pointermove',e=>{
-      const r=heroEl.getBoundingClientRect();
-      mx=e.clientX-r.left;my=e.clientY-r.top;
-    });
-    heroEl.addEventListener('pointerleave',()=>{mx=-999;my=-999});
-    const stepHeroCanvas=()=>{
-      requestAnimationFrame(stepHeroCanvas);
-      if(document.hidden||window.scrollY>hH+80)return;
-      hCtx.clearRect(0,0,hW,hH);
-      for(let i=0;i<nodes.length;i++){
-        const n=nodes[i];
-        n.x+=n.vx;n.y+=n.vy;
-        if(n.x<0||n.x>1)n.vx*=-1;
-        if(n.y<0||n.y>1)n.vy*=-1;
-        const px=n.x*hW,py=n.y*hH;
-        for(let j=i+1;j<nodes.length;j++){
-          const m=nodes[j];
-          const dx=px-m.x*hW,dy=py-m.y*hH;
-          const dist=Math.hypot(dx,dy);
-          if(dist<138){
-            hCtx.strokeStyle=`rgba(8,127,114,${((1-dist/138)*0.11).toFixed(3)})`;
-            hCtx.lineWidth=1;
-            hCtx.beginPath();hCtx.moveTo(px,py);hCtx.lineTo(m.x*hW,m.y*hH);hCtx.stroke();
-          }
-        }
-        if(mx>-100){
-          const md=Math.hypot(px-mx,py-my);
-          if(md<165){
-            hCtx.strokeStyle=`rgba(37,99,235,${((1-md/165)*0.18).toFixed(3)})`;
-            hCtx.lineWidth=1.1;
-            hCtx.beginPath();hCtx.moveTo(px,py);hCtx.lineTo(mx,my);hCtx.stroke();
-          }
-        }
-        hCtx.fillStyle=n.color;
-        hCtx.beginPath();hCtx.arc(px,py,n.r,0,Math.PI*2);hCtx.fill();
-      }
-    };
-    requestAnimationFrame(stepHeroCanvas);
   }
 
   /* ---- Click-to-Enlarge Figures Dialog ---- */
